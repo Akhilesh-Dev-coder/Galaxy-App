@@ -1,17 +1,12 @@
 import { createApp } from './app';
-import { connectDB } from './config/db';
+import { connectDB, closeDB } from './config/db';
 import { env } from './config/env';
 
 const startServer = async () => {
   const app = createApp();
 
-  // Attempt to connect to MongoDB
-  const dbConnected = await connectDB();
-  if (!dbConnected) {
-    console.warn(
-      '⚠️ Notice: Server started, but MongoDB is not connected. Update MONGO_URI in .env with your MongoDB Atlas or local connection string.'
-    );
-  }
+  // Attempt to connect to MongoDB (or launch persistent embedded database)
+  await connectDB();
 
   const server = app.listen(env.PORT, () => {
     console.log(`🚀 Boutique Manager Backend running on http://localhost:${env.PORT}`);
@@ -22,6 +17,7 @@ const startServer = async () => {
   // Graceful shutdown handling
   const shutdown = async (signal: string) => {
     console.log(`\n🛑 Received ${signal}. Gracefully shutting down...`);
+    await closeDB();
     server.close(() => {
       console.log('🚪 HTTP server closed.');
       process.exit(0);

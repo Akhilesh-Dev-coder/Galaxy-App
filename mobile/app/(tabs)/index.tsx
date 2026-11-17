@@ -3,19 +3,16 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
+  Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
-import {
-  ScreenWrapper,
-  AppCard,
-  AppButton,
-  StatusBadge,
-  ConfirmDialog,
-} from '../../src/components';
+import { ConfirmDialog } from '../../src/components';
 import { Colors, Spacing, Typography, Layout } from '../../src/constants';
 
 export default function HomeScreen() {
@@ -23,14 +20,13 @@ export default function HomeScreen() {
   const { user, logout } = useAuth();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  // Format today's date in friendly Indian English (e.g. "Tuesday, 17 November")
+  // Friendly date formatted in Indian style
   const todayDateString = new Intl.DateTimeFormat('en-IN', {
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
-    month: 'long',
+    month: 'short',
   }).format(new Date());
 
-  // Greeting based on time of day
   const currentHour = new Date().getHours();
   const greeting =
     currentHour < 12
@@ -42,366 +38,580 @@ export default function HomeScreen() {
   const ownerFirstName = user?.name ? user.name.split(' ')[0] : 'there';
 
   return (
-    <ScreenWrapper scrollable>
-      {/* Top Greeting & Business Bar */}
-      <View style={styles.topBar}>
-        <View style={styles.greetingWrapper}>
-          <Text style={styles.greetingText}>
-            {greeting}, {ownerFirstName} 👋
-          </Text>
-          <Text style={styles.businessText}>
-            {user?.businessName || 'Galaxy Boutique'}
-          </Text>
-          <Text style={styles.dateText}>{todayDateString}</Text>
+    <View style={styles.container}>
+      <StatusBar style="light" />
+
+      {/* Top Luxury Hero Section */}
+      <View style={styles.heroSection}>
+        <SafeAreaView edges={['top', 'left', 'right']} style={styles.heroSafeArea}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroProfileWrapper}>
+              <View style={styles.avatarCircle}>
+                <Text style={styles.avatarLetter}>
+                  {ownerFirstName.charAt(0).toUpperCase()}
+                </Text>
+              </View>
+
+              <View>
+                <Text style={styles.heroGreeting}>
+                  {greeting}, {ownerFirstName}
+                </Text>
+                <Text style={styles.heroBusiness}>
+                  {user?.businessName || 'Galaxy Boutique'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.heroRightActions}>
+              <View style={styles.dateBadge}>
+                <Ionicons name="calendar-outline" size={13} color={Colors.champagne} />
+                <Text style={styles.dateBadgeText}>{todayDateString}</Text>
+              </View>
+
+              <Pressable
+                onPress={() => setShowLogoutConfirm(true)}
+                android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true, radius: 20 }}
+                style={styles.logoutBtn}
+                hitSlop={8}
+                accessibilityLabel="Sign out"
+              >
+                <Ionicons name="log-out-outline" size={20} color={Colors.champagne} />
+              </Pressable>
+            </View>
+          </View>
+        </SafeAreaView>
+      </View>
+
+      {/* Main Scrollable Body */}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        overScrollMode="never"
+        scrollEventThrottle={16}
+        removeClippedSubviews={Platform.OS === 'android'}
+      >
+        {/* Floating "Today's Business Pulse" Card */}
+        <View style={[styles.pulseCard, Layout.floatingShadow]}>
+          <View style={styles.pulseHeader}>
+            <View style={styles.pulseLiveIndicator}>
+              <View style={styles.liveDot} />
+              <Text style={styles.pulseTitle}>TODAY'S COLLECTIONS</Text>
+            </View>
+            <Text style={styles.pulseSubtext}>Stitching & Retail</Text>
+          </View>
+
+          <View style={styles.pulseMainRow}>
+            <Text style={styles.totalRevenueNumber}>₹0</Text>
+            <View style={styles.currencyBadge}>
+              <Text style={styles.currencyBadgeText}>INR</Text>
+            </View>
+          </View>
+
+          <View style={styles.pulseDivider} />
+
+          <View style={styles.pulseBreakdownRow}>
+            <View style={styles.pulseBreakdownCol}>
+              <View style={styles.breakdownLabelRow}>
+                <View style={[styles.miniDot, { backgroundColor: Colors.burgundy }]} />
+                <Text style={styles.breakdownLabel}>Stitching</Text>
+              </View>
+              <Text style={styles.breakdownValue}>₹0</Text>
+            </View>
+
+            <View style={styles.verticalDivider} />
+
+            <View style={styles.pulseBreakdownCol}>
+              <View style={styles.breakdownLabelRow}>
+                <View style={[styles.miniDot, { backgroundColor: Colors.gold }]} />
+                <Text style={styles.breakdownLabel}>Ready-made</Text>
+              </View>
+              <Text style={styles.breakdownValue}>₹0</Text>
+            </View>
+          </View>
         </View>
 
-        <TouchableOpacity
-          onPress={() => setShowLogoutConfirm(true)}
-          style={styles.logoutButton}
-          accessibilityLabel="Sign out"
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Ionicons name="log-out-outline" size={24} color={Colors.burgundy} />
-        </TouchableOpacity>
-      </View>
-
-      {/* Quick Actions (4 Large, Clear Buttons) */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
-      </View>
-
-      <View style={styles.quickActionGrid}>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => router.push('/(tabs)/stitching')}
-          style={[styles.actionCard, Layout.cardShadow]}
-        >
-          <View style={[styles.actionIconCircle, { backgroundColor: Colors.burgundySoft }]}>
-            <Ionicons name="cut" size={26} color={Colors.burgundy} />
-          </View>
-          <Text style={styles.actionCardTitle}>New Stitching Order</Text>
-          <Text style={styles.actionCardSubtitle}>Measurements & order</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => router.push('/(tabs)/stock')}
-          style={[styles.actionCard, Layout.cardShadow]}
-        >
-          <View style={[styles.actionIconCircle, { backgroundColor: Colors.champagneLight }]}>
-            <Ionicons name="bag-check" size={26} color={Colors.burgundyDark} />
-          </View>
-          <Text style={styles.actionCardTitle}>Record a Sale</Text>
-          <Text style={styles.actionCardSubtitle}>Ready-made dress / kurti</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => router.push('/(tabs)/customers')}
-          style={[styles.actionCard, Layout.cardShadow]}
-        >
-          <View style={[styles.actionIconCircle, { backgroundColor: Colors.infoBackground }]}>
-            <Ionicons name="person-add" size={26} color={Colors.infoText} />
-          </View>
-          <Text style={styles.actionCardTitle}>Add Customer</Text>
-          <Text style={styles.actionCardSubtitle}>Save phone & size</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => router.push('/(tabs)/money')}
-          style={[styles.actionCard, Layout.cardShadow]}
-        >
-          <View style={[styles.actionIconCircle, { backgroundColor: Colors.warningBackground }]}>
-            <Ionicons name="receipt" size={26} color={Colors.warningText} />
-          </View>
-          <Text style={styles.actionCardTitle}>Record Expense</Text>
-          <Text style={styles.actionCardSubtitle}>Thread, bills, supplies</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Today's Income Overview */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Today's Business</Text>
-      </View>
-
-      <View style={styles.summaryRow}>
-        {/* Stitching Income */}
-        <AppCard style={styles.summaryCard}>
-          <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardLabel}>Stitching Income</Text>
-            <Ionicons name="cut-outline" size={18} color={Colors.burgundy} />
-          </View>
-          <Text style={styles.cardAmount}>₹0</Text>
-          <Text style={styles.cardSubtext}>From tailoring advances & deliveries</Text>
-        </AppCard>
-
-        {/* Ready-made Sales */}
-        <AppCard style={styles.summaryCard}>
-          <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardLabel}>Ready-made Sales</Text>
-            <Ionicons name="shirt-outline" size={18} color={Colors.burgundy} />
-          </View>
-          <Text style={styles.cardAmount}>₹0</Text>
-          <Text style={styles.cardSubtext}>From dresses, kurtis & sarees</Text>
-        </AppCard>
-      </View>
-
-      {/* Operational Highlights */}
-      <View style={styles.operationalSection}>
-        <AppCard variant="default">
-          <View style={styles.operationalItem}>
-            <View style={styles.operationalLeft}>
-              <View style={[styles.miniCircle, { backgroundColor: Colors.infoBackground }]}>
-                <Ionicons name="hourglass-outline" size={20} color={Colors.infoText} />
-              </View>
-              <View>
-                <Text style={styles.operationalTitle}>Stitching in progress</Text>
-                <Text style={styles.operationalDesc}>Orders currently being stitched</Text>
-              </View>
-            </View>
-            <Text style={styles.operationalCount}>0</Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.operationalItem}>
-            <View style={styles.operationalLeft}>
-              <View style={[styles.miniCircle, { backgroundColor: Colors.successBackground }]}>
-                <Ionicons name="checkmark-done" size={20} color={Colors.successText} />
-              </View>
-              <View>
-                <Text style={styles.operationalTitle}>Ready for collection</Text>
-                <Text style={styles.operationalDesc}>Customers can pick these up</Text>
-              </View>
-            </View>
-            <Text style={styles.operationalCount}>0</Text>
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.operationalItem}>
-            <View style={styles.operationalLeft}>
-              <View style={[styles.miniCircle, { backgroundColor: Colors.warningBackground }]}>
-                <Ionicons name="wallet-outline" size={20} color={Colors.warningText} />
-              </View>
-              <View>
-                <Text style={styles.operationalTitle}>Money still to collect</Text>
-                <Text style={styles.operationalDesc}>Pending balances on orders</Text>
-              </View>
-            </View>
-            <Text style={[styles.operationalCount, { color: Colors.warningText }]}>₹0</Text>
-          </View>
-        </AppCard>
-      </View>
-
-      {/* Realistic Empty State / Activity Notice */}
-      <View style={styles.emptyNoticeCard}>
-        <View style={styles.emptyNoticeHeader}>
-          <Ionicons name="sparkles" size={22} color={Colors.burgundy} />
-          <Text style={styles.emptyNoticeTitle}>Today's Status</Text>
+        {/* Quick Actions Header */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <Text style={styles.sectionSubtitle}>Tap to start an activity</Text>
         </View>
-        <Text style={styles.emptyNoticeBody}>
-          No orders or sales have been recorded yet today. Tap "New Stitching Order" or "Record a Sale" above to get started.
-        </Text>
-      </View>
 
-      {/* Logout Confirmation Dialog to prevent accidental tap */}
+        {/* 2x2 Quick Action Cards with Native Android Ripple */}
+        <View style={styles.actionGrid}>
+          {/* Action 1: New Stitching Order */}
+          <View style={[styles.actionCardWrapper, Layout.cardShadow]}>
+            <Pressable
+              onPress={() => router.push('/(tabs)/stitching')}
+              android_ripple={{ color: 'rgba(112, 45, 67, 0.1)' }}
+              style={styles.actionCard}
+            >
+              <View style={[styles.actionIconCapsule, { backgroundColor: Colors.burgundySoft }]}>
+                <Ionicons name="cut" size={24} color={Colors.burgundy} />
+              </View>
+              <Text style={styles.actionTitle}>New Stitching</Text>
+              <Text style={styles.actionDesc}>Measurements & order</Text>
+              <View style={styles.actionArrow}>
+                <Ionicons name="arrow-forward" size={14} color={Colors.burgundy} />
+              </View>
+            </Pressable>
+          </View>
+
+          {/* Action 2: Record a Sale */}
+          <View style={[styles.actionCardWrapper, Layout.cardShadow]}>
+            <Pressable
+              onPress={() => router.push('/(tabs)/stock')}
+              android_ripple={{ color: 'rgba(183, 121, 31, 0.1)' }}
+              style={styles.actionCard}
+            >
+              <View style={[styles.actionIconCapsule, { backgroundColor: Colors.champagneSoft }]}>
+                <Ionicons name="bag-check" size={24} color={Colors.burgundyDark} />
+              </View>
+              <Text style={styles.actionTitle}>Record Sale</Text>
+              <Text style={styles.actionDesc}>Dress, kurti or saree</Text>
+              <View style={styles.actionArrow}>
+                <Ionicons name="arrow-forward" size={14} color={Colors.burgundy} />
+              </View>
+            </Pressable>
+          </View>
+
+          {/* Action 3: Add Customer */}
+          <View style={[styles.actionCardWrapper, Layout.cardShadow]}>
+            <Pressable
+              onPress={() => router.push('/(tabs)/customers')}
+              android_ripple={{ color: 'rgba(45, 107, 143, 0.1)' }}
+              style={styles.actionCard}
+            >
+              <View style={[styles.actionIconCapsule, { backgroundColor: Colors.infoBackground }]}>
+                <Ionicons name="person-add" size={24} color={Colors.infoText} />
+              </View>
+              <Text style={styles.actionTitle}>Add Customer</Text>
+              <Text style={styles.actionDesc}>Save phone & size</Text>
+              <View style={styles.actionArrow}>
+                <Ionicons name="arrow-forward" size={14} color={Colors.infoText} />
+              </View>
+            </Pressable>
+          </View>
+
+          {/* Action 4: Record Expense */}
+          <View style={[styles.actionCardWrapper, Layout.cardShadow]}>
+            <Pressable
+              onPress={() => router.push('/(tabs)/money')}
+              android_ripple={{ color: 'rgba(183, 121, 31, 0.1)' }}
+              style={styles.actionCard}
+            >
+              <View style={[styles.actionIconCapsule, { backgroundColor: Colors.warningBackground }]}>
+                <Ionicons name="receipt" size={24} color={Colors.warningText} />
+              </View>
+              <Text style={styles.actionTitle}>Record Expense</Text>
+              <Text style={styles.actionDesc}>Threads, bills, costs</Text>
+              <View style={styles.actionArrow}>
+                <Ionicons name="arrow-forward" size={14} color={Colors.warningText} />
+              </View>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Operational Overview Section */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Shop Activity</Text>
+          <Text style={styles.sectionSubtitle}>Current orders & pending money</Text>
+        </View>
+
+        <View style={[styles.activityCard, Layout.cardShadow]}>
+          {/* In Progress */}
+          <View style={styles.activityRow}>
+            <View style={styles.activityLeft}>
+              <View style={[styles.statusIconCapsule, { backgroundColor: Colors.infoBackground }]}>
+                <Ionicons name="hourglass-outline" size={18} color={Colors.infoText} />
+              </View>
+              <View>
+                <Text style={styles.activityLabel}>Stitching in progress</Text>
+                <Text style={styles.activitySublabel}>Orders being worked on</Text>
+              </View>
+            </View>
+            <View style={styles.countPill}>
+              <Text style={styles.countText}>0</Text>
+            </View>
+          </View>
+
+          <View style={styles.cardItemDivider} />
+
+          {/* Ready for Collection */}
+          <View style={styles.activityRow}>
+            <View style={styles.activityLeft}>
+              <View style={[styles.statusIconCapsule, { backgroundColor: Colors.successBackground }]}>
+                <Ionicons name="checkmark-done" size={18} color={Colors.successText} />
+              </View>
+              <View>
+                <Text style={styles.activityLabel}>Ready for collection</Text>
+                <Text style={styles.activitySublabel}>Ready for customer pickup</Text>
+              </View>
+            </View>
+            <View style={[styles.countPill, { backgroundColor: Colors.successBackground }]}>
+              <Text style={[styles.countText, { color: Colors.successText }]}>0</Text>
+            </View>
+          </View>
+
+          <View style={styles.cardItemDivider} />
+
+          {/* Money to Collect */}
+          <View style={styles.activityRow}>
+            <View style={styles.activityLeft}>
+              <View style={[styles.statusIconCapsule, { backgroundColor: Colors.warningBackground }]}>
+                <Ionicons name="wallet-outline" size={18} color={Colors.warningText} />
+              </View>
+              <View>
+                <Text style={styles.activityLabel}>Money still to collect</Text>
+                <Text style={styles.activitySublabel}>Pending balance on orders</Text>
+              </View>
+            </View>
+            <View style={[styles.countPill, { backgroundColor: Colors.warningBackground }]}>
+              <Text style={[styles.countText, { color: Colors.warningText }]}>₹0</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Ready Banner */}
+        <View style={styles.readyCard}>
+          <Ionicons name="sparkles" size={20} color={Colors.champagneDark} />
+          <View style={styles.readyTextWrapper}>
+            <Text style={styles.readyTitle}>Ready for Business</Text>
+            <Text style={styles.readyBody}>
+              All systems active. Create your first stitching order or retail sale to begin tracking.
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Logout Confirmation */}
       <ConfirmDialog
         visible={showLogoutConfirm}
         title="Sign Out of Boutique?"
-        message="Are you sure you want to sign out? You will need to enter your password again next time."
+        message="Are you sure you want to sign out? You will need your password to log back in."
         confirmTitle="Yes, sign out"
         cancelTitle="Stay signed in"
-        isDestructive={false}
         onConfirm={async () => {
           setShowLogoutConfirm(false);
           await logout();
         }}
         onCancel={() => setShowLogoutConfirm(false)}
       />
-    </ScreenWrapper>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  topBar: {
+  container: {
+    flex: 1,
+    backgroundColor: Colors.ivory,
+  },
+  heroSection: {
+    backgroundColor: Colors.burgundy,
+    paddingBottom: 40,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+  heroSafeArea: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
+  },
+  heroTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingVertical: Spacing.sm,
-    marginBottom: Spacing.md,
+    alignItems: 'center',
   },
-  greetingWrapper: {
-    flex: 1,
+  heroProfileWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
   },
-  greetingText: {
-    ...Typography.headerSmall,
-    color: Colors.burgundyDark,
-  },
-  businessText: {
-    ...Typography.bodyBold,
-    color: Colors.textDark,
-    marginTop: 2,
-  },
-  dateText: {
-    ...Typography.caption,
-    color: Colors.textMuted,
-    marginTop: 2,
-  },
-  logoutButton: {
-    width: Layout.minTouchTarget,
-    height: Layout.minTouchTarget,
-    borderRadius: Layout.borderRadiusMedium,
-    backgroundColor: Colors.white,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
+  avatarCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.burgundyDark,
+    borderWidth: 2,
+    borderColor: Colors.champagne,
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: Spacing.sm,
+  },
+  avatarLetter: {
+    ...Typography.bodyBold,
+    color: Colors.champagne,
+    fontSize: 18,
+  },
+  heroGreeting: {
+    ...Typography.headerSmall,
+    color: Colors.textWhite,
+    fontSize: 18,
+  },
+  heroBusiness: {
+    ...Typography.caption,
+    color: Colors.champagne,
+    fontSize: 13,
+  },
+  heroRightActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  dateBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(217, 190, 145, 0.18)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: Layout.borderRadiusPill,
+    gap: 5,
+  },
+  dateBadgeText: {
+    ...Typography.captionBold,
+    color: Colors.champagne,
+    fontSize: 12,
+  },
+  logoutBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  scrollContent: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xxl + 24,
+  },
+  pulseCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: Layout.borderRadiusLarge,
+    padding: Spacing.lg,
+    marginTop: -26,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    marginBottom: Spacing.xl,
+  },
+  pulseHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.xs,
+  },
+  pulseLiveIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.success,
+  },
+  pulseTitle: {
+    ...Typography.overline,
+    color: Colors.textMuted,
+    fontSize: 11,
+  },
+  pulseSubtext: {
+    ...Typography.caption,
+    color: Colors.textMuted,
+    fontSize: 11,
+  },
+  pulseMainRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: Spacing.xs,
+    marginVertical: 4,
+  },
+  totalRevenueNumber: {
+    ...Typography.hero,
+    color: Colors.burgundyDark,
+    fontSize: 36,
+  },
+  currencyBadge: {
+    backgroundColor: Colors.champagneSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: Layout.borderRadiusPill,
+  },
+  currencyBadgeText: {
+    ...Typography.captionBold,
+    color: Colors.burgundyDark,
+    fontSize: 11,
+  },
+  pulseDivider: {
+    height: 1,
+    backgroundColor: Colors.borderLight,
+    marginVertical: Spacing.md,
+  },
+  pulseBreakdownRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  pulseBreakdownCol: {
+    flex: 1,
+  },
+  breakdownLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  miniDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  breakdownLabel: {
+    ...Typography.caption,
+    color: Colors.textMuted,
+    fontSize: 12,
+  },
+  breakdownValue: {
+    ...Typography.bodyBold,
+    color: Colors.textDark,
+    fontSize: 16,
+    marginTop: 1,
+  },
+  verticalDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: Colors.borderLight,
+    marginHorizontal: Spacing.md,
   },
   sectionHeader: {
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.sm + 2,
   },
   sectionTitle: {
     ...Typography.bodyBold,
     color: Colors.textDark,
     fontSize: 18,
   },
-  quickActionGrid: {
+  sectionSubtitle: {
+    ...Typography.caption,
+    color: Colors.textMuted,
+    fontSize: 12,
+  },
+  actionGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    marginBottom: Spacing.lg,
-    gap: Spacing.sm,
+    rowGap: Spacing.md,
+    marginBottom: Spacing.xl,
   },
-  actionCard: {
+  actionCardWrapper: {
     width: '48%',
-    backgroundColor: Colors.white,
     borderRadius: Layout.borderRadiusMedium,
-    padding: Spacing.md,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.borderLight,
-    minHeight: 120,
+    overflow: 'hidden',
+  },
+  actionCard: {
+    padding: Spacing.md,
+    minHeight: 128,
     justifyContent: 'space-between',
   },
-  actionIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  actionIconCapsule: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.xs,
   },
-  actionCardTitle: {
+  actionTitle: {
     ...Typography.bodyBold,
-    fontSize: 15,
     color: Colors.textDark,
+    fontSize: 15,
   },
-  actionCardSubtitle: {
+  actionDesc: {
     ...Typography.caption,
     color: Colors.textMuted,
     fontSize: 12,
     marginTop: 2,
   },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: Spacing.sm,
-    marginBottom: Spacing.md,
+  actionArrow: {
+    alignSelf: 'flex-end',
   },
-  summaryCard: {
-    flex: 1,
-    padding: Spacing.md,
-    marginBottom: 0,
+  activityCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: Layout.borderRadiusLarge,
+    padding: Spacing.lg,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    marginBottom: Spacing.lg,
   },
-  cardHeaderRow: {
+  activityRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: Spacing.xs,
+    paddingVertical: 4,
   },
-  cardLabel: {
-    ...Typography.caption,
-    color: Colors.textMuted,
-    fontWeight: '600',
-  },
-  cardAmount: {
-    ...Typography.headerMedium,
-    color: Colors.burgundyDark,
-    marginVertical: 4,
-  },
-  cardSubtext: {
-    ...Typography.caption,
-    fontSize: 11,
-    color: Colors.textMuted,
-    lineHeight: 15,
-  },
-  operationalSection: {
-    marginBottom: Spacing.md,
-  },
-  operationalItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: Spacing.xs,
-  },
-  operationalLeft: {
+  activityLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
     flex: 1,
   },
-  miniCircle: {
+  statusIconCapsule: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  operationalTitle: {
+  activityLabel: {
     ...Typography.bodyBold,
     fontSize: 15,
     color: Colors.textDark,
   },
-  operationalDesc: {
+  activitySublabel: {
     ...Typography.caption,
     color: Colors.textMuted,
     fontSize: 12,
     marginTop: 1,
   },
-  operationalCount: {
-    ...Typography.headerSmall,
-    color: Colors.textDark,
-    fontWeight: '700',
-    marginLeft: Spacing.sm,
+  countPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: Layout.borderRadiusPill,
+    backgroundColor: Colors.surfaceMuted,
   },
-  divider: {
+  countText: {
+    ...Typography.bodyBold,
+    fontSize: 14,
+    color: Colors.textDark,
+  },
+  cardItemDivider: {
     height: 1,
     backgroundColor: Colors.borderLight,
-    marginVertical: Spacing.sm,
+    marginVertical: Spacing.sm + 2,
   },
-  emptyNoticeCard: {
+  readyCard: {
+    flexDirection: 'row',
     backgroundColor: Colors.champagneLight,
     borderRadius: Layout.borderRadiusMedium,
     padding: Spacing.md,
     borderWidth: 1,
     borderColor: Colors.champagne,
-    marginBottom: Spacing.lg,
-  },
-  emptyNoticeHeader: {
-    flexDirection: 'row',
+    gap: Spacing.md,
     alignItems: 'center',
-    gap: Spacing.sm,
-    marginBottom: Spacing.xs,
   },
-  emptyNoticeTitle: {
+  readyTextWrapper: {
+    flex: 1,
+  },
+  readyTitle: {
     ...Typography.bodyBold,
     color: Colors.burgundyDark,
+    fontSize: 14,
   },
-  emptyNoticeBody: {
+  readyBody: {
     ...Typography.caption,
     color: Colors.textDark,
-    lineHeight: 20,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 2,
   },
 });

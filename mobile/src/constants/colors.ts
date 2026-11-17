@@ -1,42 +1,53 @@
 export const Colors = {
-  // Brand identity
+  // Luxury Burgundy
   burgundy: '#702D43',
-  burgundyDark: '#561F32',
+  burgundyDark: '#4F1D2E',
+  burgundyDeep: '#38121F',
   burgundyLight: '#8C3B56',
-  burgundySoft: '#F6EDF0',
+  burgundySoft: '#F8EEF1',
+  burgundyHover: '#63253A',
 
+  // Champagne & Gold Accents
   champagne: '#D9BE91',
-  champagneLight: '#F5EEDF',
-  champagneDark: '#B89B6C',
+  champagneLight: '#FBF7F0',
+  champagneDark: '#B39460',
+  champagneSoft: '#F6EEDB',
+  gold: '#C59A45',
 
-  ivory: '#FAF6EF',
+  // Backgrounds & Surfaces
+  ivory: '#FBF9F5',
+  surface: '#FFFFFF',
+  surfaceMuted: '#F6F2EC',
   white: '#FFFFFF',
 
-  // Typography
-  textDark: '#30262A',
-  textMuted: '#796D70',
-  textLight: '#FAF6EF',
+  // High-contrast Typography
+  textDark: '#281E23',
+  textSecondary: '#5C4E53',
+  textMuted: '#8A7A80',
+  textLight: '#FBF9F5',
+  textWhite: '#FFFFFF',
 
-  // Borders and dividers
+  // Clean Micro-Borders
   border: '#E8DFD8',
-  borderLight: '#F0EAE4',
+  borderLight: '#F0E9E3',
+  borderDark: '#D4C6BC',
 
-  // Status feedback
-  success: '#397A58',
-  successBackground: '#EBF5F0',
-  successText: '#20523A',
+  // Status Colors (Vibrant yet refined)
+  success: '#2B7A53',
+  successBackground: '#EDF7F1',
+  successText: '#185437',
 
   warning: '#B7791F',
-  warningBackground: '#FDF6E2',
-  warningText: '#7D4F0E',
+  warningBackground: '#FEF8EA',
+  warningText: '#7A4D0E',
 
-  error: '#B94141',
-  errorBackground: '#FBEBEB',
-  errorText: '#872121',
+  error: '#C03737',
+  errorBackground: '#FDF1F1',
+  errorText: '#871D1D',
 
-  info: '#356B8C',
-  infoBackground: '#EDF5F9',
-  infoText: '#1E465E',
+  info: '#2D6B8F',
+  infoBackground: '#EEF6FB',
+  infoText: '#184964',
 } as const;
 
 export type ColorName = keyof typeof Colors;

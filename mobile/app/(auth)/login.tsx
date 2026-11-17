@@ -3,12 +3,13 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../src/context/AuthContext';
 import { AppButton, AppInput } from '../../src/components';
@@ -63,36 +64,51 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <View style={styles.container}>
+      <StatusBar style="light" />
+
+      {/* Top Luxury Hero Section */}
+      <View style={styles.heroSection}>
+        <SafeAreaView edges={['top', 'left', 'right']} style={styles.heroSafeArea}>
+          <View style={styles.brandBadge}>
+            <Ionicons name="sparkles" size={14} color={Colors.champagne} />
+            <Text style={styles.brandBadgeText}>BOUTIQUE MANAGER</Text>
+          </View>
+
+          <View style={styles.emblemContainer}>
+            <View style={styles.emblemCircle}>
+              <Ionicons name="cut" size={32} color={Colors.champagne} />
+            </View>
+          </View>
+
+          <Text style={styles.heroTitle}>Galaxy Boutique</Text>
+          <Text style={styles.heroTagline}>
+            Crafted for Elegance • Tailoring & Ready-Made
+          </Text>
+        </SafeAreaView>
+      </View>
+
+      {/* Form Content */}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.container}
+        style={styles.keyboardContainer}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          overScrollMode="never"
         >
-          {/* Header Brand Banner */}
-          <View style={styles.brandContainer}>
-            <View style={styles.brandIconCircle}>
-              <Ionicons name="cut" size={36} color={Colors.champagne} />
+          <View style={[styles.card, Layout.floatingShadow]}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.formTitle}>
+                {isRegisterMode ? 'Create Owner Account' : 'Welcome Back'}
+              </Text>
+              <Text style={styles.formSubtitle}>
+                {isRegisterMode
+                  ? 'Set up your boutique profile in 30 seconds'
+                  : 'Enter your credentials to manage your boutique'}
+              </Text>
             </View>
-            <Text style={styles.brandTitle}>Galaxy Boutique</Text>
-            <Text style={styles.brandSubtitle}>
-              Tailoring & Ready-Made Clothing Manager
-            </Text>
-          </View>
-
-          {/* Form Card */}
-          <View style={[styles.card, Layout.cardShadow]}>
-            <Text style={styles.formTitle}>
-              {isRegisterMode ? 'Create Owner Account' : 'Welcome! Please Sign In'}
-            </Text>
-            <Text style={styles.formDescription}>
-              {isRegisterMode
-                ? 'Set up your boutique manager profile to get started.'
-                : 'Enter your phone number and password to access your boutique.'}
-            </Text>
 
             {/* Error Banner */}
             {error && (
@@ -105,7 +121,7 @@ export default function LoginScreen() {
             {isRegisterMode && (
               <>
                 <AppInput
-                  label="Your Name"
+                  label="Your Full Name"
                   placeholder="e.g. Lakshmi Devi"
                   value={name}
                   onChangeText={setName}
@@ -140,89 +156,117 @@ export default function LoginScreen() {
             />
 
             <AppButton
-              title={isRegisterMode ? 'Create Account' : 'Sign In'}
+              title={isRegisterMode ? 'Create Owner Account' : 'Sign In to Boutique'}
               onPress={handleSubmit}
               loading={isSubmitting}
               variant="primary"
               style={styles.submitBtn}
             />
 
-            {/* Toggle Mode */}
-            <TouchableOpacity
-              activeOpacity={0.7}
+            {/* Mode Switcher */}
+            <Pressable
               onPress={() => {
                 setError(null);
                 setIsRegisterMode(!isRegisterMode);
               }}
+              android_ripple={{ color: 'rgba(112, 45, 67, 0.08)' }}
               style={styles.toggleBtn}
             >
               <Text style={styles.toggleText}>
                 {isRegisterMode
-                  ? 'Already have an account? Sign In here'
-                  : 'First time using the app? Create Owner Account'}
+                  ? 'Already have an account? Sign In'
+                  : 'First time here? Create Owner Account'}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  container: {
     flex: 1,
     backgroundColor: Colors.ivory,
   },
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: Spacing.lg,
-    justifyContent: 'center',
-    minHeight: '100%',
-  },
-  brandContainer: {
-    alignItems: 'center',
-    marginBottom: Spacing.xl,
-  },
-  brandIconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+  heroSection: {
     backgroundColor: Colors.burgundy,
-    justifyContent: 'center',
+    paddingBottom: Spacing.xl + 20,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+  },
+  heroSafeArea: {
     alignItems: 'center',
+    paddingTop: Spacing.md,
+  },
+  brandBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(217, 190, 145, 0.2)',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 4,
+    borderRadius: Layout.borderRadiusPill,
+    gap: 6,
+    marginBottom: Spacing.md,
+  },
+  brandBadgeText: {
+    ...Typography.overline,
+    color: Colors.champagne,
+    fontSize: 11,
+  },
+  emblemContainer: {
     marginBottom: Spacing.sm,
   },
-  brandTitle: {
+  emblemCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: Colors.burgundyDark,
+    borderWidth: 2,
+    borderColor: Colors.champagne,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  heroTitle: {
     ...Typography.headerLarge,
-    color: Colors.burgundyDark,
+    color: Colors.textWhite,
+    fontSize: 26,
     textAlign: 'center',
   },
-  brandSubtitle: {
+  heroTagline: {
     ...Typography.caption,
-    color: Colors.textMuted,
-    textAlign: 'center',
+    color: Colors.champagne,
+    fontSize: 13,
     marginTop: 4,
   },
+  keyboardContainer: {
+    flex: 1,
+    marginTop: -28, // Overlaps the curved hero section elegantly
+  },
+  scrollContent: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+  },
   card: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.surface,
     borderRadius: Layout.borderRadiusLarge,
     padding: Spacing.xl,
     borderWidth: 1,
     borderColor: Colors.borderLight,
   },
+  cardHeader: {
+    marginBottom: Spacing.lg,
+  },
   formTitle: {
     ...Typography.headerSmall,
     color: Colors.textDark,
-    marginBottom: 4,
+    fontSize: 20,
   },
-  formDescription: {
+  formSubtitle: {
     ...Typography.caption,
     color: Colors.textMuted,
-    marginBottom: Spacing.lg,
-    lineHeight: 20,
+    marginTop: 4,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -247,12 +291,12 @@ const styles = StyleSheet.create({
     marginTop: Spacing.lg,
     paddingVertical: Spacing.sm,
     alignItems: 'center',
+    borderRadius: Layout.borderRadiusMedium,
   },
   toggleText: {
     ...Typography.bodyRegular,
     color: Colors.burgundy,
     fontWeight: '600',
-    textAlign: 'center',
-    textDecorationLine: 'underline',
+    fontSize: 14,
   },
 });

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform, StyleSheet } from 'react-native';
-import { Colors, Spacing } from '../../src/constants';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Colors, Spacing, Layout } from '../../src/constants';
 
 export default function TabLayout() {
   return (
@@ -22,11 +22,13 @@ export default function TabLayout() {
           title: 'Home',
           tabBarLabel: 'Home',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'home' : 'home-outline'}
-              size={24}
-              color={color as string}
-            />
+            <View style={[styles.iconWrapper, focused && styles.activeIconWrapper]}>
+              <Ionicons
+                name={focused ? 'home' : 'home-outline'}
+                size={22}
+                color={focused ? Colors.burgundy : (color as string)}
+              />
+            </View>
           ),
         }}
       />
@@ -37,11 +39,13 @@ export default function TabLayout() {
           title: 'Stitching',
           tabBarLabel: 'Stitching',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'cut' : 'cut-outline'}
-              size={24}
-              color={color as string}
-            />
+            <View style={[styles.iconWrapper, focused && styles.activeIconWrapper]}>
+              <Ionicons
+                name={focused ? 'cut' : 'cut-outline'}
+                size={22}
+                color={focused ? Colors.burgundy : (color as string)}
+              />
+            </View>
           ),
         }}
       />
@@ -52,11 +56,13 @@ export default function TabLayout() {
           title: 'Stock',
           tabBarLabel: 'Stock',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'shirt' : 'shirt-outline'}
-              size={24}
-              color={color as string}
-            />
+            <View style={[styles.iconWrapper, focused && styles.activeIconWrapper]}>
+              <Ionicons
+                name={focused ? 'shirt' : 'shirt-outline'}
+                size={22}
+                color={focused ? Colors.burgundy : (color as string)}
+              />
+            </View>
           ),
         }}
       />
@@ -67,11 +73,13 @@ export default function TabLayout() {
           title: 'Customers',
           tabBarLabel: 'Customers',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'people' : 'people-outline'}
-              size={24}
-              color={color as string}
-            />
+            <View style={[styles.iconWrapper, focused && styles.activeIconWrapper]}>
+              <Ionicons
+                name={focused ? 'people' : 'people-outline'}
+                size={22}
+                color={focused ? Colors.burgundy : (color as string)}
+              />
+            </View>
           ),
         }}
       />
@@ -82,11 +90,13 @@ export default function TabLayout() {
           title: 'Money',
           tabBarLabel: 'Money',
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? 'wallet' : 'wallet-outline'}
-              size={24}
-              color={color as string}
-            />
+            <View style={[styles.iconWrapper, focused && styles.activeIconWrapper]}>
+              <Ionicons
+                name={focused ? 'wallet' : 'wallet-outline'}
+                size={22}
+                color={focused ? Colors.burgundy : (color as string)}
+              />
+            </View>
           ),
         }}
       />
@@ -96,16 +106,26 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: Colors.ivory,
-    borderTopWidth: 1.5,
-    borderTopColor: Colors.border,
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: Colors.borderLight,
     height: Platform.OS === 'android' ? 68 : 88,
-    paddingTop: Spacing.xs + 2,
-    paddingBottom: Platform.OS === 'android' ? Spacing.sm : Spacing.md,
+    paddingTop: 6,
+    paddingBottom: Platform.OS === 'android' ? 8 : 28,
     elevation: 8,
   },
   tabBarItem: {
     paddingVertical: 2,
+  },
+  iconWrapper: {
+    width: 44,
+    height: 30,
+    borderRadius: Layout.borderRadiusPill,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  activeIconWrapper: {
+    backgroundColor: Colors.burgundySoft,
   },
   tabBarLabel: {
     fontSize: 12,

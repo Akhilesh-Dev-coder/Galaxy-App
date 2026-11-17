@@ -6,7 +6,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  TouchableOpacity,
+  Pressable,
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +22,7 @@ interface ScreenWrapperProps {
   showBackButton?: boolean;
   rightAction?: ReactNode;
   scrollable?: boolean;
+  withTopInset?: boolean;
   contentContainerStyle?: ViewStyle;
 }
 
@@ -32,6 +33,7 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   showBackButton = false,
   rightAction,
   scrollable = false,
+  withTopInset = true,
   contentContainerStyle,
 }) => {
   const router = useRouter();
@@ -43,14 +45,15 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
       <View style={styles.headerContainer}>
         <View style={styles.headerLeft}>
           {showBackButton && (
-            <TouchableOpacity
+            <Pressable
               onPress={() => router.back()}
+              android_ripple={{ color: 'rgba(112, 45, 67, 0.12)', borderless: true, radius: 24 }}
               style={styles.backButton}
               accessibilityLabel="Go back"
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+              hitSlop={12}
             >
-              <Ionicons name="arrow-back" size={26} color={Colors.burgundy} />
-            </TouchableOpacity>
+              <Ionicons name="arrow-back" size={24} color={Colors.burgundy} />
+            </Pressable>
           )}
           <View style={styles.titleWrapper}>
             {headerTitle && <Text style={styles.headerTitle}>{headerTitle}</Text>}
@@ -63,7 +66,10 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView
+      style={styles.safeArea}
+      edges={withTopInset ? ['top', 'left', 'right'] : ['left', 'right']}
+    >
       <StatusBar style="dark" />
       {renderHeader()}
       <KeyboardAvoidingView
@@ -75,6 +81,9 @@ export const ScreenWrapper: React.FC<ScreenWrapperProps> = ({
             contentContainerStyle={[styles.scrollContent, contentContainerStyle]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            overScrollMode="never"
+            scrollEventThrottle={16}
+            removeClippedSubviews={Platform.OS === 'android'}
           >
             {children}
           </ScrollView>
@@ -98,12 +107,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm + 2,
     backgroundColor: Colors.ivory,
     borderBottomWidth: 1,
     borderBottomColor: Colors.borderLight,
-    minHeight: 56,
+    minHeight: 58,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -111,8 +120,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    width: Layout.minTouchTarget,
-    height: Layout.minTouchTarget,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: Spacing.xs,
@@ -123,18 +133,18 @@ const styles = StyleSheet.create({
   headerTitle: {
     ...Typography.headerMedium,
     color: Colors.burgundyDark,
+    fontSize: 19,
   },
   headerSubtitle: {
     ...Typography.caption,
     color: Colors.textMuted,
-    marginTop: 2,
+    marginTop: 1,
   },
   headerRight: {
     marginLeft: Spacing.sm,
   },
   scrollContent: {
-    padding: Spacing.md,
-    paddingBottom: Spacing.xxl,
+    paddingBottom: Spacing.xxl + 20,
   },
   staticContent: {
     flex: 1,

@@ -1,12 +1,13 @@
 import React, { ReactNode } from 'react';
 import {
-  TouchableOpacity,
+  Pressable,
   Text,
   StyleSheet,
   ActivityIndicator,
   ViewStyle,
   TextStyle,
   View,
+  Platform,
 } from 'react-native';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
@@ -46,13 +47,13 @@ export const AppButton: React.FC<AppButtonProps> = ({
         };
       case 'secondary':
         return {
-          backgroundColor: disabled ? Colors.borderLight : Colors.champagneLight,
+          backgroundColor: disabled ? Colors.borderLight : Colors.champagneSoft,
           borderColor: Colors.champagne,
           borderWidth: 1.5,
         };
       case 'outline':
         return {
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.surface,
           borderColor: disabled ? Colors.border : Colors.burgundy,
           borderWidth: 1.5,
         };
@@ -69,7 +70,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
     switch (variant) {
       case 'primary':
         return {
-          color: disabled ? Colors.textMuted : Colors.white,
+          color: disabled ? Colors.textMuted : Colors.textWhite,
         };
       case 'secondary':
         return {
@@ -86,44 +87,74 @@ export const AppButton: React.FC<AppButtonProps> = ({
     }
   };
 
+  const getRippleColor = (): string => {
+    switch (variant) {
+      case 'primary':
+        return 'rgba(255, 255, 255, 0.2)';
+      case 'danger':
+        return 'rgba(192, 55, 55, 0.15)';
+      default:
+        return 'rgba(112, 45, 67, 0.12)';
+    }
+  };
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.75}
-      onPress={onPress}
-      disabled={disabled || loading}
-      style={[styles.button, getVariantContainerStyle(), style]}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel || title}
-    >
-      {loading ? (
-        <View style={styles.contentRow}>
-          <ActivityIndicator
-            size="small"
-            color={variant === 'primary' ? Colors.white : Colors.burgundy}
-            style={styles.spinner}
-          />
-          <Text style={[styles.title, getVariantTextStyle(), textStyle]}>Please wait...</Text>
-        </View>
-      ) : (
-        <View style={styles.contentRow}>
-          {leftIcon && <View style={styles.leftIconWrapper}>{leftIcon}</View>}
-          <Text style={[styles.title, getVariantTextStyle(), textStyle]}>{title}</Text>
-          {rightIcon && <View style={styles.rightIconWrapper}>{rightIcon}</View>}
-        </View>
-      )}
-    </TouchableOpacity>
+    <View style={[styles.outerContainer, style]}>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled || loading}
+        android_ripple={{
+          color: getRippleColor(),
+          borderless: false,
+        }}
+        style={({ pressed }) => [
+          styles.button,
+          getVariantContainerStyle(),
+          Platform.OS === 'ios' && pressed && styles.pressedIos,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel || title}
+      >
+        {loading ? (
+          <View style={styles.contentRow}>
+            <ActivityIndicator
+              size="small"
+              color={variant === 'primary' ? Colors.textWhite : Colors.burgundy}
+              style={styles.spinner}
+            />
+            <Text style={[styles.title, getVariantTextStyle(), textStyle]}>
+              Please wait...
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.contentRow}>
+            {leftIcon && <View style={styles.leftIconWrapper}>{leftIcon}</View>}
+            <Text style={[styles.title, getVariantTextStyle(), textStyle]}>
+              {title}
+            </Text>
+            {rightIcon && <View style={styles.rightIconWrapper}>{rightIcon}</View>}
+          </View>
+        )}
+      </Pressable>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  outerContainer: {
+    borderRadius: Layout.borderRadiusMedium,
+    overflow: 'hidden',
+  },
   button: {
     minHeight: Layout.buttonHeight,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.sm,
-    borderRadius: Layout.borderRadiusMedium,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+  },
+  pressedIos: {
+    opacity: 0.82,
   },
   contentRow: {
     flexDirection: 'row',

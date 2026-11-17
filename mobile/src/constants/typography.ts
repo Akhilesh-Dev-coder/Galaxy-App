@@ -3,16 +3,25 @@ import { Colors } from './colors';
 
 export const Typography = {
   // Heading styles
+  hero: {
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: '800',
+    color: Colors.textDark,
+    letterSpacing: -0.5,
+  } as TextStyle,
+
   headerLarge: {
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 26,
+    lineHeight: 32,
     fontWeight: '700',
     color: Colors.textDark,
+    letterSpacing: -0.3,
   } as TextStyle,
 
   headerMedium: {
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 20,
+    lineHeight: 26,
     fontWeight: '700',
     color: Colors.textDark,
   } as TextStyle,
@@ -40,25 +49,34 @@ export const Typography = {
   } as TextStyle,
 
   bodyMuted: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 21,
     fontWeight: '400',
     color: Colors.textMuted,
   } as TextStyle,
 
   // Captions & badges
   caption: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '500',
     color: Colors.textMuted,
   } as TextStyle,
 
   captionBold: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 13,
+    lineHeight: 17,
     fontWeight: '700',
     color: Colors.textDark,
+  } as TextStyle,
+
+  overline: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    color: Colors.champagneDark,
   } as TextStyle,
 
   // Button text
@@ -66,7 +84,8 @@ export const Typography = {
     fontSize: 17,
     lineHeight: 22,
     fontWeight: '600',
-    color: Colors.white,
+    color: Colors.textWhite,
     textAlign: 'center',
+    letterSpacing: 0.2,
   } as TextStyle,
 } as const;
