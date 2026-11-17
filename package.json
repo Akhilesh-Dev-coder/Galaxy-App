@@ -1,0 +1,29 @@
+{
+  "name": "galaxy-boutique-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade boutique management application for ladies' tailoring and ready-made clothing",
+  "workspaces": [
+    "backend",
+    "mobile",
+    "shared"
+  ],
+  "scripts": {
+    "backend:dev": "npm run dev --workspace=backend",
+    "backend:build": "npm run build --workspace=backend",
+    "backend:test": "npm run test --workspace=backend",
+    "backend:start": "npm run start --workspace=backend",
+    "mobile:start": "npm run start --workspace=mobile",
+    "mobile:typecheck": "tsc --noEmit --project mobile"
+  },
+  "keywords": [
+    "boutique",
+    "tailoring",
+    "inventory",
+    "react-native",
+    "express",
+    "mongodb"
+  ],
+  "author": "",
+  "license": "UNLICENSED"
+}
