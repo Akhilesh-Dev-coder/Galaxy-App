@@ -1,7 +1,15 @@
 import { z } from 'zod';
 
-// Phone number regex: 10 digits (optionally prefixed with +91 or 0)
-const phoneRegex = /^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$/;
+// Normalizes Indian phone numbers (+91 / 0 / formatting symbols)
+export const normalizePhone = (val: string): string => {
+  let cleaned = val.replace(/[\s\-\+\(\)]/g, '');
+  if (cleaned.length === 12 && cleaned.startsWith('91')) {
+    cleaned = cleaned.slice(2);
+  } else if (cleaned.length === 11 && cleaned.startsWith('0')) {
+    cleaned = cleaned.slice(1);
+  }
+  return cleaned;
+};
 
 export const registerSchema = z.object({
   name: z
@@ -11,9 +19,9 @@ export const registerSchema = z.object({
   phone: z
     .string({ required_error: 'Please enter your mobile phone number.' })
     .trim()
-    .transform((val) => val.replace(/[\s\-\+]/g, ''))
+    .transform(normalizePhone)
     .refine(
-      (val) => val.length >= 10 && val.length <= 13,
+      (val) => val.length === 10,
       'Please enter a valid 10-digit mobile number.'
     ),
   password: z
@@ -31,7 +39,7 @@ export const loginSchema = z.object({
   phone: z
     .string({ required_error: 'Please enter your mobile phone number.' })
     .trim()
-    .transform((val) => val.replace(/[\s\-\+]/g, '')),
+    .transform(normalizePhone),
   password: z
     .string({ required_error: 'Please enter your password.' })
     .min(1, 'Please enter your password.'),
