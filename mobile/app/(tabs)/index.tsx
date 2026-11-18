@@ -12,13 +12,29 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
+import { useStitchingSummary } from '../../src/hooks/useStitching';
 import { ConfirmDialog } from '../../src/components';
+import { NewOrderModal } from '../../src/components/stitching/NewOrderModal';
+import { AddCustomerModal } from '../../src/components/customers/AddCustomerModal';
 import { Colors, Spacing, Typography, Layout } from '../../src/constants';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
+  const [isAddCustomerOpen, setIsAddCustomerOpen] = useState(false);
+
+  // Live Stitching & Financial Summary from Backend
+  const { data: summaryData } = useStitchingSummary();
+  const summary = summaryData?.summary || {
+    stitchingIncomeToday: 0,
+    inProgressCount: 0,
+    readyForCollectionCount: 0,
+    pendingBalanceTotal: 0,
+    overdueCount: 0,
+    activeOrdersCount: 0,
+  };
 
   // Friendly date formatted in Indian style
   const todayDateString = new Intl.DateTimeFormat('en-IN', {
@@ -85,7 +101,7 @@ export default function HomeScreen() {
         scrollEventThrottle={16}
         removeClippedSubviews={Platform.OS === 'android'}
       >
-        {/* 1. Self-Contained Burgundy Hero Card (No awkward overlaps) */}
+        {/* 1. Self-Contained Burgundy Hero Card (Live Real-Time Data) */}
         <View style={[styles.heroCard, Layout.cardShadow]}>
           <View style={styles.heroCardHeader}>
             <View style={styles.liveBadge}>
@@ -98,7 +114,9 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.heroAmountRow}>
-            <Text style={styles.heroAmountText}>₹0</Text>
+            <Text style={styles.heroAmountText}>
+              ₹{summary.stitchingIncomeToday}
+            </Text>
           </View>
 
           <View style={styles.heroCardDivider} />
@@ -109,7 +127,9 @@ export default function HomeScreen() {
                 <Ionicons name="cut" size={14} color={Colors.champagne} />
                 <Text style={styles.breakdownTitle}>Stitching</Text>
               </View>
-              <Text style={styles.breakdownNumber}>₹0</Text>
+              <Text style={styles.breakdownNumber}>
+                ₹{summary.stitchingIncomeToday}
+              </Text>
             </View>
 
             <View style={styles.breakdownDivider} />
@@ -136,7 +156,7 @@ export default function HomeScreen() {
           <View style={styles.gridRow}>
             <View style={[styles.gridCardWrapper, Layout.cardShadow]}>
               <Pressable
-                onPress={() => router.push('/(tabs)/stitching')}
+                onPress={() => setIsNewOrderOpen(true)}
                 android_ripple={{ color: 'rgba(112, 45, 67, 0.1)' }}
                 style={styles.gridCard}
               >
@@ -173,7 +193,7 @@ export default function HomeScreen() {
           <View style={styles.gridRow}>
             <View style={[styles.gridCardWrapper, Layout.cardShadow]}>
               <Pressable
-                onPress={() => router.push('/(tabs)/customers')}
+                onPress={() => setIsAddCustomerOpen(true)}
                 android_ripple={{ color: 'rgba(45, 107, 143, 0.1)' }}
                 style={styles.gridCard}
               >
@@ -215,7 +235,11 @@ export default function HomeScreen() {
 
         <View style={[styles.activityContainer, Layout.cardShadow]}>
           {/* In Progress */}
-          <View style={styles.activityItem}>
+          <Pressable
+            onPress={() => router.push('/(tabs)/stitching')}
+            android_ripple={{ color: 'rgba(112, 45, 67, 0.08)' }}
+            style={styles.activityItem}
+          >
             <View style={styles.activityItemLeft}>
               <View style={[styles.statusCapsule, { backgroundColor: Colors.infoBackground }]}>
                 <Ionicons name="hourglass-outline" size={18} color={Colors.infoText} />
@@ -226,14 +250,18 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>0</Text>
+              <Text style={styles.badgePillText}>{summary.inProgressCount}</Text>
             </View>
-          </View>
+          </Pressable>
 
           <View style={styles.itemDivider} />
 
           {/* Ready for Collection */}
-          <View style={styles.activityItem}>
+          <Pressable
+            onPress={() => router.push('/(tabs)/stitching')}
+            android_ripple={{ color: 'rgba(43, 122, 83, 0.1)' }}
+            style={styles.activityItem}
+          >
             <View style={styles.activityItemLeft}>
               <View style={[styles.statusCapsule, { backgroundColor: Colors.successBackground }]}>
                 <Ionicons name="checkmark-done" size={18} color={Colors.successText} />
@@ -244,14 +272,20 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={[styles.badgePill, { backgroundColor: Colors.successBackground }]}>
-              <Text style={[styles.badgePillText, { color: Colors.successText }]}>0</Text>
+              <Text style={[styles.badgePillText, { color: Colors.successText }]}>
+                {summary.readyForCollectionCount}
+              </Text>
             </View>
-          </View>
+          </Pressable>
 
           <View style={styles.itemDivider} />
 
           {/* Money to Collect */}
-          <View style={styles.activityItem}>
+          <Pressable
+            onPress={() => router.push('/(tabs)/customers')}
+            android_ripple={{ color: 'rgba(183, 121, 31, 0.1)' }}
+            style={styles.activityItem}
+          >
             <View style={styles.activityItemLeft}>
               <View style={[styles.statusCapsule, { backgroundColor: Colors.warningBackground }]}>
                 <Ionicons name="wallet-outline" size={18} color={Colors.warningText} />
@@ -262,22 +296,42 @@ export default function HomeScreen() {
               </View>
             </View>
             <View style={[styles.badgePill, { backgroundColor: Colors.warningBackground }]}>
-              <Text style={[styles.badgePillText, { color: Colors.warningText }]}>₹0</Text>
+              <Text style={[styles.badgePillText, { color: Colors.warningText }]}>
+                ₹{summary.pendingBalanceTotal}
+              </Text>
             </View>
-          </View>
+          </Pressable>
         </View>
 
         {/* 4. Ready Status Banner */}
         <View style={styles.statusBanner}>
           <Ionicons name="sparkles" size={20} color={Colors.burgundy} />
           <View style={styles.statusBannerTextWrapper}>
-            <Text style={styles.statusBannerTitle}>Ready for Business</Text>
+            <Text style={styles.statusBannerTitle}>
+              {summary.activeOrdersCount > 0
+                ? `${summary.activeOrdersCount} Active Tailoring Orders`
+                : 'Ready for Business'}
+            </Text>
             <Text style={styles.statusBannerDesc}>
-              Tap "New Stitching" to take your first order or "Record Sale" for ready-made clothes.
+              {summary.activeOrdersCount > 0
+                ? `${summary.readyForCollectionCount} ready for pickup, ₹${summary.pendingBalanceTotal} to collect.`
+                : 'Tap "New Stitching" to take your first order or "Record Sale" for ready-made clothes.'}
             </Text>
           </View>
         </View>
       </ScrollView>
+
+      {/* New Stitching Order Wizard */}
+      <NewOrderModal
+        visible={isNewOrderOpen}
+        onClose={() => setIsNewOrderOpen(false)}
+      />
+
+      {/* Add Customer Modal */}
+      <AddCustomerModal
+        visible={isAddCustomerOpen}
+        onClose={() => setIsAddCustomerOpen(false)}
+      />
 
       {/* Logout Confirmation Dialog */}
       <ConfirmDialog
@@ -383,7 +437,6 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
     paddingBottom: Spacing.xxl + 24,
   },
-  // Hero Card: Self-contained, luxurious Burgundy card with perfect margins
   heroCard: {
     backgroundColor: Colors.burgundy,
     borderRadius: Layout.borderRadiusLarge,
@@ -485,7 +538,6 @@ const styles = StyleSheet.create({
     color: Colors.textMuted,
     fontSize: 12,
   },
-  // 2x2 Grid with flawless symmetry
   gridContainer: {
     gap: Spacing.md,
     marginBottom: Spacing.xl,
@@ -529,7 +581,6 @@ const styles = StyleSheet.create({
   arrowContainer: {
     alignSelf: 'flex-end',
   },
-  // Shop Activity Container
   activityContainer: {
     backgroundColor: Colors.surface,
     borderRadius: Layout.borderRadiusLarge,
