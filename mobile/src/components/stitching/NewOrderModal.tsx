@@ -31,8 +31,10 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
   initialCustomer,
   onSuccess,
 }) => {
-  // Wizard steps: 1: Customer, 2: Garment & Price, 3: Delivery & Fabric, 4: Review
-  const [step, setStep] = useState<number>(1);
+  // Ultra-simple 2-Step Flow:
+  // Step 1: Order Details (Customer + Garment + Price + Delivery)
+  // Step 2: Payment & Review
+  const [step, setStep] = useState<1 | 2>(1);
 
   // Form State
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerData | null>(null);
@@ -57,10 +59,11 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
 
   const customersList = customerData?.customers || [];
 
-  // Reset or initialize when modal opens
+  // Reset or initialize on open
   useEffect(() => {
     if (visible) {
       setError(null);
+      setStep(1);
       if (initialCustomer) {
         setSelectedCustomer({
           _id: initialCustomer.id,
@@ -72,14 +75,11 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
           createdAt: '',
           updatedAt: '',
         });
-        setStep(2);
-      } else {
-        setStep(1);
       }
     }
   }, [visible, initialCustomer]);
 
-  // Derived calculations
+  // Derived financial math
   const numCharge = parseFloat(stitchingCharge) || 0;
   const totalAmount = numCharge * quantity;
   const numAdvance = parseFloat(advancePayment) || 0;
@@ -97,18 +97,17 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
     month: 'short',
   }).format(getCalculatedDeliveryDate());
 
-  const handleNextFromStep2 = () => {
+  const handleNextToPayment = () => {
     setError(null);
-    if (!numCharge || numCharge <= 0) {
-      setError('Please enter a stitching charge greater than ₹0.');
+    if (!selectedCustomer) {
+      setError('Please select a customer first.');
       return;
     }
-    setStep(3);
-  };
-
-  const handleNextFromStep3 = () => {
-    setError(null);
-    setStep(4);
+    if (!numCharge || numCharge <= 0) {
+      setError('Please enter a valid stitching charge.');
+      return;
+    }
+    setStep(2);
   };
 
   const handleFinalSubmit = async () => {
@@ -142,16 +141,16 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
       if (onSuccess) onSuccess();
       onClose();
     } catch (err: any) {
-      setError(err?.message || 'Failed to create stitching order. Please check details.');
+      setError(err?.message || 'Failed to create order. Please try again.');
     }
   };
 
   const garmentOptions: Array<{ type: GarmentType; label: string; icon: any }> = [
-    { type: 'blouse', label: 'Blouse Stitching', icon: 'cut' },
-    { type: 'churidar', label: 'Churidar / Salwar', icon: 'shirt-outline' },
-    { type: 'custom_dress', label: 'Custom Dress / Frock', icon: 'sparkles' },
-    { type: 'kurti', label: 'Kurti Stitching', icon: 'color-palette-outline' },
-    { type: 'alteration', label: 'Alterations / Fitting', icon: 'options-outline' },
+    { type: 'blouse', label: 'Blouse', icon: 'cut' },
+    { type: 'churidar', label: 'Churidar', icon: 'shirt-outline' },
+    { type: 'custom_dress', label: 'Dress', icon: 'sparkles' },
+    { type: 'kurti', label: 'Kurti', icon: 'color-palette-outline' },
+    { type: 'alteration', label: 'Alteration', icon: 'options-outline' },
   ];
 
   return (
@@ -162,7 +161,9 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.headerTitle}>New Stitching Order</Text>
-              <Text style={styles.headerSubtitle}>Step {step} of 4</Text>
+              <Text style={styles.headerSubtitle}>
+                {step === 1 ? 'Step 1: Garment & Delivery' : 'Step 2: Advance & Confirm'}
+              </Text>
             </View>
 
             <Pressable
@@ -175,18 +176,10 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
             </Pressable>
           </View>
 
-          {/* Progress Pills */}
+          {/* Progress Indicator */}
           <View style={styles.progressRow}>
-            {[1, 2, 3, 4].map((s) => (
-              <View
-                key={s}
-                style={[
-                  styles.progressPill,
-                  s === step && styles.progressPillActive,
-                  s < step && styles.progressPillCompleted,
-                ]}
-              />
-            ))}
+            <View style={[styles.progressPill, styles.progressPillActive]} />
+            <View style={[styles.progressPill, step === 2 && styles.progressPillActive]} />
           </View>
 
           {/* Error Banner */}
@@ -197,84 +190,81 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
             </View>
           )}
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollBody}>
-            {/* ================= STEP 1: SELECT CUSTOMER ================= */}
+          {/* Scrollable Content Body */}
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            overScrollMode="never"
+            contentContainerStyle={styles.scrollBody}
+          >
+            {/* ================= STEP 1: ORDER DETAILS ================= */}
             {step === 1 && (
               <View>
-                <Text style={styles.stepTitle}>Select Customer</Text>
-                <Text style={styles.stepSubtitle}>Who is this stitching order for?</Text>
-
-                {/* Search Bar */}
-                <View style={[styles.searchBox, Layout.cardShadow]}>
-                  <Ionicons name="search" size={18} color={Colors.textMuted} />
-                  <TextInput
-                    placeholder="Search by name or phone number..."
-                    placeholderTextColor={Colors.textMuted}
-                    value={customerSearch}
-                    onChangeText={setCustomerSearch}
-                    style={styles.searchInput}
-                  />
-                </View>
-
-                {/* Add New Customer Button */}
-                <Pressable
-                  onPress={() => setIsAddCustomerOpen(true)}
-                  android_ripple={{ color: 'rgba(112, 45, 67, 0.08)' }}
-                  style={styles.addCustomerRow}
-                >
-                  <View style={styles.addIconCircle}>
-                    <Ionicons name="person-add" size={18} color={Colors.burgundy} />
-                  </View>
-                  <Text style={styles.addCustomerText}>+ Add New Customer on the Spot</Text>
-                </Pressable>
-
-                {/* Customers List */}
-                <View style={styles.customerListContainer}>
-                  {customersList.map((cust) => (
+                {/* 1. Customer Selector */}
+                <Text style={styles.fieldLabel}>Customer *</Text>
+                {selectedCustomer ? (
+                  <View style={styles.selectedCustomerCard}>
+                    <View style={styles.custAvatar}>
+                      <Text style={styles.custAvatarLetter}>
+                        {selectedCustomer.name.charAt(0).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.custName}>{selectedCustomer.name}</Text>
+                      {selectedCustomer.phone ? (
+                        <Text style={styles.custPhone}>+91 {selectedCustomer.phone}</Text>
+                      ) : null}
+                    </View>
                     <Pressable
-                      key={cust._id}
-                      onPress={() => {
-                        setSelectedCustomer(cust);
-                        setStep(2);
-                      }}
-                      android_ripple={{ color: 'rgba(112, 45, 67, 0.08)' }}
-                      style={[
-                        styles.customerItem,
-                        selectedCustomer?._id === cust._id && styles.customerItemActive,
-                      ]}
+                      onPress={() => setSelectedCustomer(null)}
+                      style={styles.changeCustBtn}
                     >
-                      <View style={styles.custAvatar}>
-                        <Text style={styles.custAvatarLetter}>
-                          {cust.name.charAt(0).toUpperCase()}
-                        </Text>
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.custName}>{cust.name}</Text>
-                        <Text style={styles.custPhone}>+91 {cust.phone}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+                      <Text style={styles.changeCustText}>Change</Text>
                     </Pressable>
-                  ))}
-                </View>
-              </View>
-            )}
+                  </View>
+                ) : (
+                  <View style={styles.customerPickerSection}>
+                    <View style={styles.searchBox}>
+                      <Ionicons name="search" size={18} color={Colors.textMuted} />
+                      <TextInput
+                        placeholder="Type customer name or phone..."
+                        placeholderTextColor={Colors.textMuted}
+                        value={customerSearch}
+                        onChangeText={setCustomerSearch}
+                        style={styles.searchInput}
+                      />
+                    </View>
 
-            {/* ================= STEP 2: GARMENT & PRICE ================= */}
-            {step === 2 && (
-              <View>
-                <Text style={styles.stepTitle}>Garment & Stitching Charge</Text>
-                <Text style={styles.stepSubtitle}>
-                  Order for: <Text style={{ color: Colors.burgundyDark, fontWeight: '700' }}>{selectedCustomer?.name}</Text>
-                </Text>
+                    <Pressable
+                      onPress={() => setIsAddCustomerOpen(true)}
+                      style={styles.addCustInlineBtn}
+                    >
+                      <Ionicons name="person-add" size={16} color={Colors.burgundy} />
+                      <Text style={styles.addCustInlineText}>+ Add New Customer</Text>
+                    </Pressable>
 
-                {/* Garment Selector */}
-                <Text style={styles.fieldLabel}>Select Garment</Text>
+                    <View style={styles.customerListDropdown}>
+                      {customersList.slice(0, 4).map((c) => (
+                        <Pressable
+                          key={c._id}
+                          onPress={() => setSelectedCustomer(c)}
+                          style={styles.custOptionRow}
+                        >
+                          <Text style={styles.custOptionName}>{c.name}</Text>
+                          <Text style={styles.custOptionPhone}>+91 {c.phone}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                )}
+
+                {/* 2. Garment Selection */}
+                <Text style={styles.fieldLabel}>Garment Type</Text>
                 <View style={styles.garmentGrid}>
                   {garmentOptions.map((opt) => (
                     <Pressable
                       key={opt.type}
                       onPress={() => setGarmentType(opt.type)}
-                      android_ripple={{ color: 'rgba(112, 45, 67, 0.1)' }}
                       style={[
                         styles.garmentCard,
                         garmentType === opt.type && styles.garmentCardActive,
@@ -282,7 +272,7 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
                     >
                       <Ionicons
                         name={opt.icon}
-                        size={22}
+                        size={20}
                         color={garmentType === opt.type ? Colors.burgundy : Colors.textMuted}
                       />
                       <Text
@@ -297,86 +287,65 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
                   ))}
                 </View>
 
-                {/* Quantity Counter */}
-                <View style={styles.quantityRow}>
-                  <Text style={styles.fieldLabel}>Number of Pieces</Text>
-                  <View style={styles.counterWrapper}>
-                    <Pressable
-                      onPress={() => setQuantity(Math.max(1, quantity - 1))}
-                      style={styles.counterBtn}
-                    >
-                      <Ionicons name="remove" size={20} color={Colors.burgundy} />
-                    </Pressable>
-                    <Text style={styles.counterText}>{quantity}</Text>
-                    <Pressable
-                      onPress={() => setQuantity(quantity + 1)}
-                      style={styles.counterBtn}
-                    >
-                      <Ionicons name="add" size={20} color={Colors.burgundy} />
-                    </Pressable>
+                {/* 3. Quantity & Charge */}
+                <View style={styles.qtyPriceRow}>
+                  <View style={styles.qtyCol}>
+                    <Text style={styles.fieldLabel}>Pieces</Text>
+                    <View style={styles.counterWrapper}>
+                      <Pressable
+                        onPress={() => setQuantity(Math.max(1, quantity - 1))}
+                        style={styles.counterBtn}
+                      >
+                        <Ionicons name="remove" size={20} color={Colors.burgundy} />
+                      </Pressable>
+                      <Text style={styles.counterText}>{quantity}</Text>
+                      <Pressable
+                        onPress={() => setQuantity(quantity + 1)}
+                        style={styles.counterBtn}
+                      >
+                        <Ionicons name="add" size={20} color={Colors.burgundy} />
+                      </Pressable>
+                    </View>
+                  </View>
+
+                  <View style={styles.priceCol}>
+                    <AppInput
+                      label="Rate per piece (₹)"
+                      value={stitchingCharge}
+                      onChangeText={setStitchingCharge}
+                      keyboardType="numeric"
+                      isCurrency
+                    />
                   </View>
                 </View>
 
-                {/* Stitching Charge */}
-                <AppInput
-                  label="Stitching Charge (₹ per piece)"
-                  value={stitchingCharge}
-                  onChangeText={setStitchingCharge}
-                  keyboardType="numeric"
-                  isCurrency
-                  helperText="Rate per single stitched garment"
-                />
-
                 {/* Total Preview */}
-                <View style={styles.totalPreviewCard}>
-                  <Text style={styles.totalPreviewLabel}>Total Stitching Charge</Text>
-                  <Text style={styles.totalPreviewAmount}>₹{totalAmount}</Text>
+                <View style={styles.totalBanner}>
+                  <Text style={styles.totalBannerLabel}>Total Amount:</Text>
+                  <Text style={styles.totalBannerAmount}>₹{totalAmount}</Text>
                 </View>
 
-                <View style={styles.wizardBtnRow}>
-                  <AppButton
-                    title="Back"
-                    onPress={() => setStep(1)}
-                    variant="outline"
-                    style={{ flex: 1 }}
-                  />
-                  <AppButton
-                    title="Next: Delivery Date"
-                    onPress={handleNextFromStep2}
-                    variant="primary"
-                    style={{ flex: 2 }}
-                  />
-                </View>
-              </View>
-            )}
-
-            {/* ================= STEP 3: DELIVERY DATE & FABRIC ================= */}
-            {step === 3 && (
-              <View>
-                <Text style={styles.stepTitle}>Delivery Date & Fabric</Text>
-                <Text style={styles.stepSubtitle}>When does the customer need this?</Text>
-
-                {/* Delivery Date Presets */}
-                <Text style={styles.fieldLabel}>Expected Delivery</Text>
-                <View style={styles.presetRow}>
+                {/* 4. Expected Delivery Date Presets (2x2 grid so text never truncates) */}
+                <Text style={styles.fieldLabel}>Ready for Collection in</Text>
+                <View style={styles.deliveryPresetGrid}>
                   {[
                     { days: 3, label: '3 Days' },
                     { days: 5, label: '5 Days' },
-                    { days: 7, label: '1 Week' },
+                    { days: 7, label: '1 Week (7 Days)' },
                     { days: 10, label: '10 Days' },
                   ].map((p) => (
                     <Pressable
                       key={p.days}
                       onPress={() => setDeliveryDaysAhead(p.days)}
                       style={[
-                        styles.presetBtn,
-                        deliveryDaysAhead === p.days && styles.presetBtnActive,
+                        styles.deliveryChip,
+                        deliveryDaysAhead === p.days && styles.deliveryChipActive,
                       ]}
                     >
                       <Text
                         style={[
-                          styles.presetBtnText,
-                          deliveryDaysAhead === p.days && styles.presetBtnTextActive,
+                          styles.deliveryChipText,
+                          deliveryDaysAhead === p.days && styles.deliveryChipTextActive,
                         ]}
                       >
                         {p.label}
@@ -392,59 +361,81 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
                   </Text>
                 </View>
 
-                {/* Fabric Details */}
+                {/* Optional Fabric Details */}
                 <AppInput
-                  label="Fabric Color & Details (Optional)"
-                  placeholder="e.g. Red Banarasi silk with gold border"
+                  label="Fabric & Notes (Optional)"
+                  placeholder="e.g. Red silk, princess cut with potli buttons"
                   value={fabricDetails}
                   onChangeText={setFabricDetails}
                 />
-
-                {/* Special Design Notes */}
-                <AppInput
-                  label="Neck Cut & Special Instructions (Optional)"
-                  placeholder="e.g. Princess cut, potli buttons on back, deep neck"
-                  value={designNotes}
-                  onChangeText={setDesignNotes}
-                  multiline
-                  numberOfLines={2}
-                  style={{ height: 68, textAlignVertical: 'top' }}
-                />
-
-                <View style={styles.wizardBtnRow}>
-                  <AppButton
-                    title="Back"
-                    onPress={() => setStep(2)}
-                    variant="outline"
-                    style={{ flex: 1 }}
-                  />
-                  <AppButton
-                    title="Next: Payment"
-                    onPress={handleNextFromStep3}
-                    variant="primary"
-                    style={{ flex: 2 }}
-                  />
-                </View>
               </View>
             )}
 
-            {/* ================= STEP 4: ADVANCE & REVIEW ================= */}
-            {step === 4 && (
+            {/* ================= STEP 2: PAYMENT & CONFIRM ================= */}
+            {step === 2 && (
               <View>
-                <Text style={styles.stepTitle}>Review & Advance Payment</Text>
-                <Text style={styles.stepSubtitle}>Check order details before saving</Text>
+                {/* Order Summary Card */}
+                <View style={[styles.summaryCard, Layout.cardShadow]}>
+                  <Text style={styles.summaryCardHeading}>Order Details</Text>
 
-                {/* Advance Input */}
+                  <View style={styles.summaryItemRow}>
+                    <Text style={styles.summaryLabel}>Customer</Text>
+                    <Text style={styles.summaryValue}>{selectedCustomer?.name}</Text>
+                  </View>
+
+                  <View style={styles.summaryItemRow}>
+                    <Text style={styles.summaryLabel}>Garment</Text>
+                    <Text style={styles.summaryValue}>
+                      {quantity}x {garmentOptions.find((g) => g.type === garmentType)?.label}
+                    </Text>
+                  </View>
+
+                  <View style={styles.summaryItemRow}>
+                    <Text style={styles.summaryLabel}>Ready Date</Text>
+                    <Text style={styles.summaryValue}>{deliveryDateFormatted}</Text>
+                  </View>
+
+                  <View style={styles.summaryDivider} />
+
+                  <View style={styles.summaryItemRow}>
+                    <Text style={styles.summaryBoldLabel}>Total Stitching Charge</Text>
+                    <Text style={styles.summaryBoldValue}>₹{totalAmount}</Text>
+                  </View>
+                </View>
+
+                {/* Advance Amount */}
                 <AppInput
                   label="Advance Payment Received (₹)"
                   value={advancePayment}
                   onChangeText={setAdvancePayment}
                   keyboardType="numeric"
                   isCurrency
-                  helperText="Amount paid by customer right now"
+                  helperText="Amount customer pays right now"
                 />
 
-                {/* Payment Method */}
+                {/* Quick Advance Chips */}
+                <View style={styles.quickChipsRow}>
+                  <Pressable
+                    onPress={() => setAdvancePayment('0')}
+                    style={styles.quickChip}
+                  >
+                    <Text style={styles.quickChipText}>₹0 (No advance)</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setAdvancePayment('200')}
+                    style={styles.quickChip}
+                  >
+                    <Text style={styles.quickChipText}>₹200</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => setAdvancePayment(totalAmount.toString())}
+                    style={styles.quickChip}
+                  >
+                    <Text style={styles.quickChipText}>Full ₹{totalAmount}</Text>
+                  </Pressable>
+                </View>
+
+                {/* Payment Mode */}
                 <Text style={styles.fieldLabel}>Payment Mode</Text>
                 <View style={styles.methodRow}>
                   <Pressable
@@ -454,8 +445,17 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
                       paymentMethod === 'cash' && styles.methodBtnActive,
                     ]}
                   >
-                    <Ionicons name="cash-outline" size={18} color={paymentMethod === 'cash' ? Colors.burgundyDark : Colors.textMuted} />
-                    <Text style={[styles.methodText, paymentMethod === 'cash' && styles.methodTextActive]}>
+                    <Ionicons
+                      name="cash-outline"
+                      size={18}
+                      color={paymentMethod === 'cash' ? Colors.burgundyDark : Colors.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.methodText,
+                        paymentMethod === 'cash' && styles.methodTextActive,
+                      ]}
+                    >
                       Cash
                     </Text>
                   </Pressable>
@@ -467,81 +467,69 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
                       paymentMethod === 'upi' && styles.methodBtnActive,
                     ]}
                   >
-                    <Ionicons name="phone-portrait-outline" size={18} color={paymentMethod === 'upi' ? Colors.burgundyDark : Colors.textMuted} />
-                    <Text style={[styles.methodText, paymentMethod === 'upi' && styles.methodTextActive]}>
+                    <Ionicons
+                      name="phone-portrait-outline"
+                      size={18}
+                      color={paymentMethod === 'upi' ? Colors.burgundyDark : Colors.textMuted}
+                    />
+                    <Text
+                      style={[
+                        styles.methodText,
+                        paymentMethod === 'upi' && styles.methodTextActive,
+                      ]}
+                    >
                       UPI (GPay/PhonePe)
                     </Text>
                   </Pressable>
                 </View>
 
-                {/* Review Card */}
-                <View style={[styles.reviewCard, Layout.cardShadow]}>
-                  <View style={styles.reviewHeader}>
-                    <Text style={styles.reviewHeading}>Order Summary</Text>
-                    <View style={styles.readyBadge}>
-                      <Text style={styles.readyBadgeText}>{deliveryDateFormatted}</Text>
-                    </View>
-                  </View>
-
-                  <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Customer</Text>
-                    <Text style={styles.reviewValue}>{selectedCustomer?.name}</Text>
-                  </View>
-
-                  <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Garment</Text>
-                    <Text style={styles.reviewValue}>
-                      {quantity}x {garmentOptions.find((g) => g.type === garmentType)?.label}
-                    </Text>
-                  </View>
-
-                  <View style={styles.reviewDivider} />
-
-                  <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Total Charge</Text>
-                    <Text style={styles.reviewValue}>₹{totalAmount}</Text>
-                  </View>
-
-                  <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Advance Received</Text>
-                    <Text style={[styles.reviewValue, { color: Colors.success }]}>
-                      ₹{numAdvance} ({paymentMethod.toUpperCase()})
-                    </Text>
-                  </View>
-
-                  <View style={styles.reviewRow}>
-                    <Text style={styles.reviewBoldLabel}>Money to Collect on Delivery</Text>
-                    <Text style={styles.reviewBoldValue}>₹{remainingBalance}</Text>
-                  </View>
-                </View>
-
-                <View style={styles.wizardBtnRow}>
-                  <AppButton
-                    title="Back"
-                    onPress={() => setStep(3)}
-                    variant="outline"
-                    style={{ flex: 1 }}
-                  />
-                  <AppButton
-                    title="Confirm & Save Order"
-                    onPress={handleFinalSubmit}
-                    loading={createOrderMutation.isPending}
-                    variant="primary"
-                    style={{ flex: 2 }}
-                  />
+                {/* Balance Display */}
+                <View style={styles.balanceHighlightBox}>
+                  <Text style={styles.balanceHighlightLabel}>
+                    Money Still to Collect on Delivery:
+                  </Text>
+                  <Text style={styles.balanceHighlightAmount}>₹{remainingBalance}</Text>
                 </View>
               </View>
             )}
           </ScrollView>
+
+          {/* ================= FIXED STICKY FOOTER BUTTONS ================= */}
+          {/* This is ALWAYS visible on all screen sizes, never pushed off-screen! */}
+          <View style={styles.fixedFooter}>
+            {step === 1 ? (
+              <AppButton
+                title={`Continue to Payment (₹${totalAmount}) →`}
+                onPress={handleNextToPayment}
+                variant="primary"
+                style={styles.footerBtn}
+              />
+            ) : (
+              <View style={styles.step2FooterRow}>
+                <AppButton
+                  title="← Back"
+                  onPress={() => setStep(1)}
+                  variant="outline"
+                  style={{ flex: 1 }}
+                />
+                <AppButton
+                  title="Confirm & Save Order"
+                  onPress={handleFinalSubmit}
+                  loading={createOrderMutation.isPending}
+                  variant="primary"
+                  style={{ flex: 2 }}
+                />
+              </View>
+            )}
+          </View>
         </View>
 
-        {/* Quick Add Customer modal inside */}
+        {/* Quick Add Customer Modal */}
         <AddCustomerModal
           visible={isAddCustomerOpen}
           onClose={() => setIsAddCustomerOpen(false)}
           onSuccess={(newCust) => {
             setSelectedCustomer(newCust);
-            setStep(2);
           }}
         />
       </View>
@@ -559,10 +547,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
-    paddingHorizontal: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,
-    paddingBottom: Platform.OS === 'android' ? Spacing.xl : Spacing.xxl + 10,
-    maxHeight: '92%',
+    paddingBottom: Platform.OS === 'android' ? Spacing.lg : Spacing.xl,
+    height: '92%', // Fixed modal height with clear inner scroll and fixed footer
+    display: 'flex',
   },
   header: {
     flexDirection: 'row',
@@ -577,7 +566,8 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     ...Typography.caption,
-    color: Colors.textMuted,
+    color: Colors.burgundy,
+    fontWeight: '600',
     marginTop: 2,
   },
   closeBtn: {
@@ -591,7 +581,7 @@ const styles = StyleSheet.create({
   progressRow: {
     flexDirection: 'row',
     gap: 6,
-    marginVertical: Spacing.sm + 2,
+    marginVertical: Spacing.sm,
   },
   progressPill: {
     flex: 1,
@@ -602,16 +592,13 @@ const styles = StyleSheet.create({
   progressPillActive: {
     backgroundColor: Colors.burgundy,
   },
-  progressPillCompleted: {
-    backgroundColor: Colors.champagne,
-  },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.errorBackground,
-    padding: Spacing.md,
+    padding: Spacing.sm + 4,
     borderRadius: Layout.borderRadiusMedium,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
     gap: Spacing.sm,
   },
   errorText: {
@@ -620,17 +607,62 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollBody: {
-    paddingBottom: Spacing.xl,
+    paddingBottom: Spacing.lg,
   },
-  stepTitle: {
-    ...Typography.headerSmall,
+  fieldLabel: {
+    ...Typography.bodyBold,
     color: Colors.textDark,
-    fontSize: 17,
+    fontSize: 14,
+    marginBottom: Spacing.xs,
   },
-  stepSubtitle: {
+  selectedCustomerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.champagneSoft,
+    borderWidth: 1.5,
+    borderColor: Colors.champagneDark,
+    borderRadius: Layout.borderRadiusMedium,
+    padding: Spacing.md,
+    gap: Spacing.md,
+    marginBottom: Spacing.md,
+  },
+  custAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.burgundy,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  custAvatarLetter: {
+    ...Typography.bodyBold,
+    color: Colors.champagne,
+    fontSize: 16,
+  },
+  custName: {
+    ...Typography.bodyBold,
+    color: Colors.textDark,
+    fontSize: 15,
+  },
+  custPhone: {
     ...Typography.caption,
     color: Colors.textMuted,
-    marginTop: 2,
+    fontSize: 12,
+  },
+  changeCustBtn: {
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Layout.borderRadiusPill,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+  },
+  changeCustText: {
+    ...Typography.captionBold,
+    color: Colors.burgundy,
+    fontSize: 12,
+  },
+  customerPickerSection: {
     marginBottom: Spacing.md,
   },
   searchBox: {
@@ -639,10 +671,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.surfaceMuted,
     borderRadius: Layout.borderRadiusMedium,
     paddingHorizontal: Spacing.md,
-    height: 48,
+    height: 46,
     borderWidth: 1,
     borderColor: Colors.borderLight,
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
     gap: Spacing.sm,
   },
   searchInput: {
@@ -650,89 +682,57 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: Colors.textDark,
   },
-  addCustomerRow: {
+  addCustInlineBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.burgundySoft,
-    padding: Spacing.md,
+    gap: 6,
+    paddingVertical: 6,
+    marginBottom: Spacing.xs,
+  },
+  addCustInlineText: {
+    ...Typography.captionBold,
+    color: Colors.burgundy,
+    fontSize: 13,
+  },
+  customerListDropdown: {
+    backgroundColor: Colors.surfaceMuted,
     borderRadius: Layout.borderRadiusMedium,
-    gap: Spacing.md,
-    marginBottom: Spacing.md,
+    overflow: 'hidden',
   },
-  addIconCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: Colors.surface,
-    justifyContent: 'center',
-    alignItems: 'center',
+  custOptionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
   },
-  addCustomerText: {
+  custOptionName: {
     ...Typography.bodyBold,
-    color: Colors.burgundyDark,
     fontSize: 14,
-  },
-  customerListContainer: {
-    gap: Spacing.sm,
-  },
-  customerItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    borderRadius: Layout.borderRadiusMedium,
-    gap: Spacing.md,
-  },
-  customerItemActive: {
-    borderColor: Colors.burgundy,
-    backgroundColor: Colors.champagneLight,
-  },
-  custAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Colors.champagneSoft,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  custAvatarLetter: {
-    ...Typography.bodyBold,
-    color: Colors.burgundyDark,
-  },
-  custName: {
-    ...Typography.bodyBold,
-    fontSize: 15,
     color: Colors.textDark,
   },
-  custPhone: {
+  custOptionPhone: {
     ...Typography.caption,
     fontSize: 12,
     color: Colors.textMuted,
   },
-  fieldLabel: {
-    ...Typography.bodyBold,
-    color: Colors.textDark,
-    fontSize: 14,
-    marginBottom: Spacing.xs,
-  },
   garmentGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.sm,
+    gap: Spacing.xs + 2,
     marginBottom: Spacing.md,
   },
   garmentCard: {
-    width: '48%',
-    flexDirection: 'row',
+    width: '31%',
     alignItems: 'center',
-    padding: Spacing.md,
+    justifyContent: 'center',
+    paddingVertical: Spacing.sm + 2,
     backgroundColor: Colors.surfaceMuted,
     borderRadius: Layout.borderRadiusMedium,
     borderWidth: 1.5,
     borderColor: Colors.borderLight,
-    gap: Spacing.sm,
+    gap: 4,
   },
   garmentCardActive: {
     backgroundColor: Colors.burgundySoft,
@@ -742,19 +742,23 @@ const styles = StyleSheet.create({
     ...Typography.caption,
     color: Colors.textDark,
     fontWeight: '600',
-    fontSize: 13,
-    flex: 1,
+    fontSize: 12,
+    textAlign: 'center',
   },
   garmentLabelActive: {
     color: Colors.burgundyDark,
     fontWeight: '700',
   },
-  quantityRow: {
+  qtyPriceRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: Spacing.md,
-    paddingVertical: Spacing.xs,
+    gap: Spacing.md,
+    alignItems: 'flex-start',
+  },
+  qtyCol: {
+    flex: 1,
+  },
+  priceCol: {
+    flex: 1.3,
   },
   counterWrapper: {
     flexDirection: 'row',
@@ -763,64 +767,70 @@ const styles = StyleSheet.create({
     borderRadius: Layout.borderRadiusMedium,
     borderWidth: 1,
     borderColor: Colors.borderLight,
+    height: 52,
   },
   counterBtn: {
-    width: 44,
-    height: 44,
+    flex: 1,
+    height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
   },
   counterText: {
     ...Typography.headerSmall,
     color: Colors.burgundyDark,
-    minWidth: 32,
+    minWidth: 28,
     textAlign: 'center',
   },
-  totalPreviewCard: {
+  totalBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: Colors.champagneSoft,
-    padding: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
     borderRadius: Layout.borderRadiusMedium,
     borderWidth: 1,
     borderColor: Colors.champagne,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
-  totalPreviewLabel: {
+  totalBannerLabel: {
     ...Typography.bodyBold,
     color: Colors.burgundyDark,
+    fontSize: 14,
   },
-  totalPreviewAmount: {
-    ...Typography.headerLarge,
+  totalBannerAmount: {
+    ...Typography.headerSmall,
     color: Colors.burgundyDark,
-    fontSize: 24,
+    fontSize: 20,
+    fontWeight: '800',
   },
-  presetRow: {
+  deliveryPresetGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.sm,
     marginBottom: Spacing.sm,
   },
-  presetBtn: {
-    flex: 1,
-    paddingVertical: 10,
+  deliveryChip: {
+    width: '48%',
+    paddingVertical: 12,
     backgroundColor: Colors.surfaceMuted,
     borderRadius: Layout.borderRadiusMedium,
     borderWidth: 1.5,
     borderColor: Colors.borderLight,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  presetBtnActive: {
+  deliveryChipActive: {
     backgroundColor: Colors.burgundySoft,
     borderColor: Colors.burgundy,
   },
-  presetBtnText: {
+  deliveryChipText: {
     ...Typography.caption,
-    color: Colors.textMuted,
+    color: Colors.textDark,
     fontWeight: '600',
-    fontSize: 12,
+    fontSize: 13,
   },
-  presetBtnTextActive: {
+  deliveryChipTextActive: {
     color: Colors.burgundyDark,
     fontWeight: '700',
   },
@@ -829,14 +839,79 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     backgroundColor: Colors.surfaceMuted,
-    padding: Spacing.md,
+    padding: Spacing.sm + 4,
     borderRadius: Layout.borderRadiusMedium,
     marginBottom: Spacing.md,
   },
   datePreviewText: {
     ...Typography.bodyRegular,
     color: Colors.textDark,
+    fontSize: 13,
+  },
+  summaryCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: Layout.borderRadiusLarge,
+    padding: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    marginBottom: Spacing.md,
+  },
+  summaryCardHeading: {
+    ...Typography.headerSmall,
+    color: Colors.textDark,
+    fontSize: 16,
+    marginBottom: Spacing.sm,
+  },
+  summaryItemRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 3,
+  },
+  summaryLabel: {
+    ...Typography.caption,
+    color: Colors.textMuted,
+    fontSize: 13,
+  },
+  summaryValue: {
+    ...Typography.bodyBold,
+    color: Colors.textDark,
     fontSize: 14,
+  },
+  summaryDivider: {
+    height: 1,
+    backgroundColor: Colors.borderLight,
+    marginVertical: Spacing.xs + 2,
+  },
+  summaryBoldLabel: {
+    ...Typography.bodyBold,
+    color: Colors.burgundyDark,
+    fontSize: 14,
+  },
+  summaryBoldValue: {
+    ...Typography.headerSmall,
+    color: Colors.burgundyDark,
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  quickChipsRow: {
+    flexDirection: 'row',
+    gap: Spacing.xs + 2,
+    marginBottom: Spacing.md,
+  },
+  quickChip: {
+    flex: 1,
+    paddingVertical: 7,
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: Layout.borderRadiusPill,
+    borderWidth: 1,
+    borderColor: Colors.borderLight,
+    alignItems: 'center',
+  },
+  quickChipText: {
+    ...Typography.caption,
+    color: Colors.textDark,
+    fontSize: 11,
+    fontWeight: '600',
   },
   methodRow: {
     flexDirection: 'row',
@@ -869,71 +944,38 @@ const styles = StyleSheet.create({
     color: Colors.burgundyDark,
     fontWeight: '700',
   },
-  reviewCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Layout.borderRadiusLarge,
-    padding: Spacing.lg,
+  balanceHighlightBox: {
+    backgroundColor: Colors.warningBackground,
+    padding: Spacing.md,
+    borderRadius: Layout.borderRadiusMedium,
     borderWidth: 1,
-    borderColor: Colors.borderLight,
-    marginBottom: Spacing.lg,
-  },
-  reviewHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    borderColor: 'rgba(183, 121, 31, 0.3)',
     alignItems: 'center',
     marginBottom: Spacing.sm,
   },
-  reviewHeading: {
-    ...Typography.headerSmall,
-    color: Colors.textDark,
-    fontSize: 16,
-  },
-  readyBadge: {
-    backgroundColor: Colors.champagneSoft,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: Layout.borderRadiusPill,
-  },
-  readyBadgeText: {
+  balanceHighlightLabel: {
     ...Typography.captionBold,
-    color: Colors.burgundyDark,
-    fontSize: 11,
-  },
-  reviewRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  reviewLabel: {
-    ...Typography.caption,
-    color: Colors.textMuted,
-    fontSize: 13,
-  },
-  reviewValue: {
-    ...Typography.bodyBold,
-    color: Colors.textDark,
-    fontSize: 14,
-  },
-  reviewDivider: {
-    height: 1,
-    backgroundColor: Colors.borderLight,
-    marginVertical: Spacing.sm,
-  },
-  reviewBoldLabel: {
-    ...Typography.bodyBold,
     color: Colors.warningText,
-    fontSize: 14,
+    fontSize: 12,
   },
-  reviewBoldValue: {
-    ...Typography.headerSmall,
+  balanceHighlightAmount: {
+    ...Typography.headerLarge,
     color: Colors.warningText,
-    fontSize: 18,
+    fontSize: 26,
     fontWeight: '800',
+    marginTop: 2,
   },
-  wizardBtnRow: {
+  fixedFooter: {
+    paddingTop: Spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: Colors.borderLight,
+    backgroundColor: Colors.surface,
+  },
+  footerBtn: {
+    width: '100%',
+  },
+  step2FooterRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
-    marginTop: Spacing.sm,
   },
 });
