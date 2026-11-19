@@ -6,6 +6,7 @@ import {
   CreateStitchingOrderInput,
   UpdateOrderStatusInput,
   RecordOrderPaymentInput,
+  RescheduleOrderInput,
 } from '../schemas/stitchingOrder.schema';
 
 export const getGarmentLabel = (type: GarmentType): string => {
@@ -383,6 +384,43 @@ export const recordOrderPayment = async (
       message: markDelivered
         ? `₹${amount} recorded and order marked as delivered!`
         : `Payment of ₹${amount} recorded successfully.`,
+      order,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const rescheduleOrder = async (
+  req: Request<{ id: string }, {}, RescheduleOrderInput>,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const ownerId = new mongoose.Types.ObjectId(req.user!.id);
+    const { id } = req.params;
+    const { expectedDeliveryDate, notes } = req.body;
+
+    const order = await StitchingOrder.findOne({ _id: id, ownerId });
+    if (!order) {
+      res.status(404).json({
+        success: false,
+        message: 'Order was not found.',
+      });
+      return;
+    }
+
+    order.expectedDeliveryDate = new Date(expectedDeliveryDate);
+    if (notes && notes.trim()) {
+      order.designNotes = order.designNotes
+        ? `${order.designNotes}\n[Rescheduled: ${notes.trim()}]`
+        : `[Rescheduled: ${notes.trim()}]`;
+    }
+    await order.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Delivery date updated successfully.',
       order,
     });
   } catch (error) {

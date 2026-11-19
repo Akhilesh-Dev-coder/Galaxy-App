@@ -57,6 +57,14 @@ export const recordOrderPaymentSchema = z.object({
   markDelivered: z.boolean().optional().default(false),
 });
 
+export const rescheduleOrderSchema = z.object({
+  expectedDeliveryDate: z
+    .string({ required_error: 'Please choose an expected delivery date.' })
+    .refine((val) => !isNaN(Date.parse(val)), 'Please enter a valid date.'),
+  notes: z.string().trim().optional().default(''),
+});
+
 export type CreateStitchingOrderInput = z.infer<typeof createStitchingOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
 export type RecordOrderPaymentInput = z.infer<typeof recordOrderPaymentSchema>;
+export type RescheduleOrderInput = z.infer<typeof rescheduleOrderSchema>;

@@ -15,6 +15,7 @@ interface StitchingOrderCardProps {
   order: StitchingOrderData;
   onUpdateStatus?: (order: StitchingOrderData, newStatus: OrderStatus) => void;
   onCollectPayment?: (order: StitchingOrderData) => void;
+  onReschedule?: (order: StitchingOrderData) => void;
   onPress?: () => void;
 }
 
@@ -22,6 +23,7 @@ export const StitchingOrderCard: React.FC<StitchingOrderCardProps> = ({
   order,
   onUpdateStatus,
   onCollectPayment,
+  onReschedule,
   onPress,
 }) => {
   const handleCall = (e: any) => {
@@ -60,33 +62,56 @@ export const StitchingOrderCard: React.FC<StitchingOrderCardProps> = ({
       );
     }
 
+    const handleReschedulePress = (e: any) => {
+      e.stopPropagation?.();
+      onReschedule?.(order);
+    };
+
     if (isOverdue) {
       return (
-        <View style={styles.overdueBadge}>
+        <Pressable
+          onPress={handleReschedulePress}
+          android_ripple={{ color: 'rgba(192, 55, 55, 0.15)', borderless: true }}
+          style={styles.overdueBadge}
+          hitSlop={6}
+        >
           <Ionicons name="alert-circle" size={13} color={Colors.error} />
           <Text style={styles.overdueBadgeText}>
             Overdue ({Math.abs(diffDays)}d ago)
           </Text>
-        </View>
+          <Ionicons name="create-outline" size={12} color={Colors.error} />
+        </Pressable>
       );
     }
 
     if (isDueToday) {
       return (
-        <View style={styles.dueTodayBadge}>
+        <Pressable
+          onPress={handleReschedulePress}
+          android_ripple={{ color: 'rgba(183, 121, 31, 0.15)', borderless: true }}
+          style={styles.dueTodayBadge}
+          hitSlop={6}
+        >
           <Ionicons name="time" size={13} color={Colors.warningText} />
           <Text style={styles.dueTodayBadgeText}>Due Today!</Text>
-        </View>
+          <Ionicons name="create-outline" size={12} color={Colors.warningText} />
+        </Pressable>
       );
     }
 
     return (
-      <View style={styles.standardDueBadge}>
+      <Pressable
+        onPress={handleReschedulePress}
+        android_ripple={{ color: 'rgba(112, 45, 67, 0.1)', borderless: true }}
+        style={styles.standardDueBadge}
+        hitSlop={6}
+      >
         <Ionicons name="calendar-outline" size={13} color={Colors.textMuted} />
         <Text style={styles.standardDueBadgeText}>
           Due {formattedDeliveryDate} ({diffDays}d)
         </Text>
-      </View>
+        <Ionicons name="create-outline" size={12} color={Colors.burgundy} style={{ marginLeft: 2 }} />
+      </Pressable>
     );
   };
 

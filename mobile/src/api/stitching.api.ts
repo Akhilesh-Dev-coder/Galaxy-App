@@ -133,3 +133,17 @@ export const recordOrderPaymentApi = async (
     order: StitchingOrderData;
   };
 };
+
+export const rescheduleOrderApi = async (
+  id: string,
+  data: {
+    expectedDeliveryDate: string;
+    notes?: string;
+  }
+): Promise<{ success: boolean; message: string; order: StitchingOrderData }> => {
+  return (await apiClient.patch(`/stitching-orders/${id}/reschedule`, data)) as unknown as {
+    success: boolean;
+    message: string;
+    order: StitchingOrderData;
+  };
+};

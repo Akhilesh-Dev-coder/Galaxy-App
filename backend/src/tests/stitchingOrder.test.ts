@@ -3,6 +3,7 @@ import {
   createStitchingOrderSchema,
   updateOrderStatusSchema,
   recordOrderPaymentSchema,
+  rescheduleOrderSchema,
 } from '../schemas/stitchingOrder.schema';
 import { getGarmentLabel, getFriendlyStatus } from '../controllers/stitchingOrder.controller';
 
@@ -101,7 +102,20 @@ const runStitchingTests = async () => {
   assert.strictEqual(getFriendlyStatus('ready_for_collection'), 'Ready for collection');
   assert.strictEqual(getFriendlyStatus('delivered'), 'Delivered');
 
-  console.log('\n🎉 ALL 7 STITCHING ORDERS TESTS PASSED SUCCESSFULLY!\n');
+  // Test 8: Validating rescheduling payload
+  console.log('Test 8: Validating rescheduling payload...');
+  const validReschedule = rescheduleOrderSchema.safeParse({
+    expectedDeliveryDate: new Date('2026-11-28').toISOString(),
+    notes: 'Customer requested 3 days later due to travel',
+  });
+  assert.strictEqual(validReschedule.success, true);
+
+  const invalidReschedule = rescheduleOrderSchema.safeParse({
+    expectedDeliveryDate: 'not-a-valid-date',
+  });
+  assert.strictEqual(invalidReschedule.success, false);
+
+  console.log('\n🎉 ALL 8 STITCHING ORDERS TESTS PASSED SUCCESSFULLY!\n');
 };
 
 runStitchingTests().catch((err) => {

@@ -14,8 +14,7 @@ import { useCustomers } from '../../hooks/useCustomers';
 import { useCreateStitchingOrder } from '../../hooks/useStitching';
 import { CustomerData } from '../../api/customer.api';
 import { GarmentType } from '../../api/stitching.api';
-import { AppInput, AppButton } from '../index';
-import { CalendarDatePicker } from '../common/CalendarDatePicker';
+import { AppInput, AppButton, DeliveryDatePicker } from '../index';
 import { AddCustomerModal } from '../customers/AddCustomerModal';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
@@ -50,7 +49,6 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
   const defaultDeliveryDate = new Date();
   defaultDeliveryDate.setDate(defaultDeliveryDate.getDate() + 7);
   const [deliveryDate, setDeliveryDate] = useState<Date>(defaultDeliveryDate);
-  const [showCalendar, setShowCalendar] = useState<boolean>(false);
 
   const [fabricDetails, setFabricDetails] = useState('');
   const [designNotes, setDesignNotes] = useState('');
@@ -69,7 +67,6 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
     if (visible) {
       setError(null);
       setStep(1);
-      setShowCalendar(false);
       const initDate = new Date();
       initDate.setDate(initDate.getDate() + 7);
       setDeliveryDate(initDate);
@@ -101,13 +98,6 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
     month: 'short',
     year: 'numeric',
   }).format(deliveryDate);
-
-  const handleSetPresetDays = (days: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    setDeliveryDate(d);
-    setShowCalendar(false);
-  };
 
   const handleNextToPayment = () => {
     setError(null);
@@ -337,69 +327,13 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
                   <Text style={styles.totalBannerAmount}>₹{totalAmount}</Text>
                 </View>
 
-                {/* 4. Delivery Date Selection (Interactive Presets + Visual Calendar) */}
-                <View style={styles.deliveryHeaderRow}>
-                  <Text style={styles.fieldLabel}>Delivery Date</Text>
-                  <Pressable
-                    onPress={() => setShowCalendar(!showCalendar)}
-                    style={styles.toggleCalendarBtn}
-                  >
-                    <Ionicons
-                      name={showCalendar ? 'close-circle' : 'calendar'}
-                      size={16}
-                      color={Colors.burgundy}
-                    />
-                    <Text style={styles.toggleCalendarText}>
-                      {showCalendar ? 'Hide Calendar' : 'Pick on Calendar 📅'}
-                    </Text>
-                  </Pressable>
-                </View>
-
-                {/* Active Date Highlight Banner */}
-                <View style={styles.activeDateBanner}>
-                  <Ionicons name="time" size={20} color={Colors.burgundyDark} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.activeDateLabel}>Ready for Collection on:</Text>
-                    <Text style={styles.activeDateValue}>{deliveryDateFormatted}</Text>
-                  </View>
-                  <Pressable
-                    onPress={() => setShowCalendar(!showCalendar)}
-                    style={styles.changeDateChip}
-                  >
-                    <Text style={styles.changeDateChipText}>Change Date</Text>
-                  </Pressable>
-                </View>
-
-                {/* Visual Month Calendar (Toggled by user) */}
-                {showCalendar && (
-                  <CalendarDatePicker
-                    selectedDate={deliveryDate}
-                    onSelectDate={(date) => {
-                      setDeliveryDate(date);
-                      setShowCalendar(false);
-                    }}
-                    minDate={new Date()}
-                  />
-                )}
-
-                {/* Quick Presets Grid */}
-                <View style={styles.deliveryPresetGrid}>
-                  {[
-                    { days: 3, label: '3 Days' },
-                    { days: 5, label: '5 Days' },
-                    { days: 7, label: '1 Week' },
-                    { days: 10, label: '10 Days' },
-                    { days: 14, label: '2 Weeks' },
-                  ].map((p) => (
-                    <Pressable
-                      key={p.days}
-                      onPress={() => handleSetPresetDays(p.days)}
-                      style={styles.deliveryChip}
-                    >
-                      <Text style={styles.deliveryChipText}>{p.label}</Text>
-                    </Pressable>
-                  ))}
-                </View>
+                {/* 4. Delivery Date Selection (Direct Carousel, 1-Day Stepper & Full Calendar) */}
+                <DeliveryDatePicker
+                  value={deliveryDate}
+                  onChange={setDeliveryDate}
+                  label="Delivery Date"
+                  minDate={new Date()}
+                />
 
                 {/* Optional Fabric Details */}
                 <AppInput

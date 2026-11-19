@@ -18,6 +18,7 @@ import { StitchingOrderData, OrderStatus } from '../../../src/api/stitching.api'
 import { ScreenWrapper, EmptyState, AppButton } from '../../../src/components';
 import { StitchingOrderCard } from '../../../src/components/stitching/StitchingOrderCard';
 import { CollectPaymentModal } from '../../../src/components/stitching/CollectPaymentModal';
+import { RescheduleDeliveryModal } from '../../../src/components/stitching/RescheduleDeliveryModal';
 import { NewOrderModal } from '../../../src/components/stitching/NewOrderModal';
 import { Colors, Spacing, Typography, Layout } from '../../../src/constants';
 
@@ -28,6 +29,7 @@ export default function StitchingScreen() {
   const [activeTab, setActiveTab] = useState<TabFilter>('in_progress');
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [collectOrder, setCollectOrder] = useState<StitchingOrderData | null>(null);
+  const [rescheduleTargetOrder, setRescheduleTargetOrder] = useState<StitchingOrderData | null>(null);
 
   // Auto-open modal if navigated with pre-selected customer from customer book
   useEffect(() => {
@@ -191,6 +193,7 @@ export default function StitchingScreen() {
               order={item}
               onUpdateStatus={handleUpdateStatus}
               onCollectPayment={(ord) => setCollectOrder(ord)}
+              onReschedule={(ord) => setRescheduleTargetOrder(ord)}
             />
           )}
           contentContainerStyle={styles.listContent}
@@ -218,6 +221,13 @@ export default function StitchingScreen() {
         order={collectOrder}
         visible={!!collectOrder}
         onClose={() => setCollectOrder(null)}
+      />
+
+      {/* Reschedule Delivery Date Modal */}
+      <RescheduleDeliveryModal
+        order={rescheduleTargetOrder}
+        visible={!!rescheduleTargetOrder}
+        onClose={() => setRescheduleTargetOrder(null)}
       />
     </ScreenWrapper>
   );

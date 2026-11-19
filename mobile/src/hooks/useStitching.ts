@@ -6,6 +6,7 @@ import {
   createStitchingOrderApi,
   updateOrderStatusApi,
   recordOrderPaymentApi,
+  rescheduleOrderApi,
   CreateOrderPayload,
   OrderStatus,
 } from '../api/stitching.api';
@@ -79,6 +80,26 @@ export const useRecordOrderPayment = () => {
       queryClient.invalidateQueries({ queryKey: ['stitching-orders'] });
       queryClient.invalidateQueries({ queryKey: ['stitching-summary'] });
       queryClient.invalidateQueries({ queryKey: ['customers'] });
+    },
+  });
+};
+
+export const useRescheduleOrder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      expectedDeliveryDate,
+      notes,
+    }: {
+      id: string;
+      expectedDeliveryDate: string;
+      notes?: string;
+    }) => rescheduleOrderApi(id, { expectedDeliveryDate, notes }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['stitching-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['stitching-summary'] });
     },
   });
 };
