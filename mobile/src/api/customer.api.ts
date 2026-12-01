@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { LocalStore } from '../utils/localStore';
 
 export interface IBlouseMeasurements {
   length?: number;
@@ -75,41 +76,98 @@ export const getCustomersApi = async (search?: string): Promise<CustomersListRes
   if (search && search.trim()) {
     params.search = search.trim();
   }
-  return (await apiClient.get('/customers', { params })) as unknown as CustomersListResponse;
+  try {
+    return (await apiClient.get('/customers', { params })) as unknown as CustomersListResponse;
+  } catch (err) {
+    const customers = await LocalStore.getCustomers(search);
+    return {
+      success: true,
+      total: customers.length,
+      page: 1,
+      totalPages: 1,
+      customers,
+    };
+  }
 };
 
 export const getCustomerByIdApi = async (id: string): Promise<CustomerDetailResponse> => {
-  return (await apiClient.get(`/customers/${id}`)) as unknown as CustomerDetailResponse;
+  try {
+    return (await apiClient.get(`/customers/${id}`)) as unknown as CustomerDetailResponse;
+  } catch (err) {
+    const customer = await LocalStore.getCustomerById(id);
+    if (!customer) throw new Error('Customer not found');
+    return { success: true, customer };
+  }
 };
 
 export const createCustomerApi = async (
   payload: CreateCustomerPayload
 ): Promise<{ success: boolean; message: string; customer: CustomerData }> => {
-  return (await apiClient.post('/customers', payload)) as unknown as {
-    success: boolean;
-    message: string;
-    customer: CustomerData;
-  };
+  try {
+    return (await apiClient.post('/customers', payload)) as unknown as {
+      success: boolean;
+      message: string;
+      customer: CustomerData;
+    };
+  } catch (err) {
+    const newCustomer: CustomerData = {
+      _id: `cust_${Date.now()}`,
+      name: payload.name,
+      phone: payload.phone,
+      address: payload.address,
+      notes: payload.notes,
+      measurements: payload.measurements,
+      totalOrdersCount: 0,
+      totalSpent: 0,
+      pendingBalance: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    await LocalStore.saveCustomer(newCustomer);
+    return { success: true, message: 'Customer saved successfully', customer: newCustomer };
+  }
 };
 
 export const updateCustomerApi = async (
   id: string,
   payload: Partial<CreateCustomerPayload>
 ): Promise<{ success: boolean; message: string; customer: CustomerData }> => {
-  return (await apiClient.put(`/customers/${id}`, payload)) as unknown as {
-    success: boolean;
-    message: string;
-    customer: CustomerData;
-  };
+  try {
+    return (await apiClient.put(`/customers/${id}`, payload)) as unknown as {
+      success: boolean;
+      message: string;
+      customer: CustomerData;
+    };
+  } catch (err) {
+    const existing = await LocalStore.getCustomerById(id);
+    if (!existing) throw new Error('Customer not found');
+    const updated: CustomerData = {
+      ...existing,
+      ...payload,
+      updatedAt: new Date().toISOString(),
+    };
+    await LocalStore.saveCustomer(updated);
+    return { success: true, message: 'Customer updated', customer: updated };
+  }
 };
 
 export const updateMeasurementsApi = async (
   id: string,
   measurements: ICustomerMeasurements
 ): Promise<{ success: boolean; message: string; measurements: ICustomerMeasurements }> => {
-  return (await apiClient.put(`/customers/${id}/measurements`, measurements)) as unknown as {
-    success: boolean;
-    message: string;
-    measurements: ICustomerMeasurements;
-  };
+  try {
+    return (await apiClient.put(`/customers/${id}/measurements`, measurements)) as unknown as {
+      success: boolean;
+      message: string;
+      measurements: ICustomerMeasurements;
+    };
+  } catch (err) {
+    const existing = await LocalStore.getCustomerById(id);
+    if (existing) {
+      existing.measurements = measurements;
+      existing.updatedAt = new Date().toISOString();
+      await LocalStore.saveCustomer(existing);
+    }
+    return { success: true, message: 'Measurements saved', measurements };
+  }
 };

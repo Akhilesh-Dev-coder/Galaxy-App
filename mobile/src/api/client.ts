@@ -1,5 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL } from './config';
+import { API_BASE_URL, getApiBaseUrl } from './config';
 import { Storage } from '../utils/storage';
 
 export const apiClient = axios.create({
@@ -10,10 +10,11 @@ export const apiClient = axios.create({
   },
 });
 
-// Request interceptor: Attach JWT token if available
+// Request interceptor: Attach JWT token if available and sync dynamic host IP
 apiClient.interceptors.request.use(
   async (config: InternalAxiosRequestConfig) => {
     try {
+      config.baseURL = getApiBaseUrl();
       const token = await Storage.getToken();
       if (token && config.headers) {
         config.headers.Authorization = `Bearer ${token}`;

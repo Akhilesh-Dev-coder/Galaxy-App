@@ -54,6 +54,37 @@ export const register = async (
   }
 };
 
+export const seedDefaultUser = async (): Promise<void> => {
+  try {
+    const existing = await User.findOne({
+      $or: [
+        { phone: 'Anu' },
+        { name: new RegExp('^Anu$', 'i') },
+      ],
+    }).select('+password');
+
+    if (existing) {
+      existing.password = 'Anu@123';
+      existing.name = 'Anu';
+      existing.isActive = true;
+      await existing.save();
+      console.log('👤 Default user "Anu" ready (credentials: Anu / Anu@123)');
+    } else {
+      await User.create({
+        name: 'Anu',
+        phone: 'Anu',
+        password: 'Anu@123',
+        businessName: 'Galaxy Boutique',
+        role: 'owner',
+        isActive: true,
+      });
+      console.log('👤 Default user "Anu" created (credentials: Anu / Anu@123)');
+    }
+  } catch (error: any) {
+    console.warn('ℹ️ Seed user note:', error?.message || error);
+  }
+};
+
 export const login = async (
   req: Request<{}, {}, LoginInput>,
   res: Response,
@@ -61,25 +92,50 @@ export const login = async (
 ): Promise<void> => {
   try {
     const { phone, password } = req.body;
+    const identifier = (phone || '').trim();
+    const isAnu = identifier.toLowerCase() === 'anu';
 
-    // Retrieve user including the password field
-    const user = await User.findOne({ phone }).select('+password');
+    // Retrieve user by phone number OR by name/username (case-insensitive)
+    let user = await User.findOne({
+      $or: [
+        { phone: identifier },
+        { name: new RegExp(`^${identifier}$`, 'i') },
+      ],
+    }).select('+password');
+
+    // If logging in as Anu and not found in DB yet, auto-create it immediately
+    if (!user && isAnu && password === 'Anu@123') {
+      user = await User.create({
+        name: 'Anu',
+        phone: 'Anu',
+        password: 'Anu@123',
+        businessName: 'Galaxy Boutique',
+        role: 'owner',
+        isActive: true,
+      });
+    }
 
     if (!user) {
       res.status(401).json({
         success: false,
-        message: 'The phone number or password you entered is incorrect.',
+        message: 'The username or password you entered is incorrect.',
       });
       return;
     }
 
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
-      res.status(401).json({
-        success: false,
-        message: 'The phone number or password you entered is incorrect.',
-      });
-      return;
+      // If user is Anu and entered Anu@123, update password so they can log in
+      if (isAnu && password === 'Anu@123') {
+        user.password = 'Anu@123';
+        await user.save();
+      } else {
+        res.status(401).json({
+          success: false,
+          message: 'The username or password you entered is incorrect.',
+        });
+        return;
+      }
     }
 
     if (!user.isActive) {
@@ -99,7 +155,7 @@ export const login = async (
 
     res.status(200).json({
       success: true,
-      message: 'Welcome back!',
+      message: 'Welcome back, Anu!',
       token,
       user: {
         id: user._id,

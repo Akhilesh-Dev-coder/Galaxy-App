@@ -6,3 +6,7 @@ export * from './common/StatusBadge';
 export * from './common/DeliveryDatePicker';
 export * from './feedback/EmptyState';
 export * from './feedback/ConfirmDialog';
+export * from './stock/ProductCard';
+export * from './stock/AddProductModal';
+export * from './stock/AdjustStockModal';
+export * from './stock/ProductDetailModal';

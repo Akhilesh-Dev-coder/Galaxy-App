@@ -37,9 +37,9 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   phone: z
-    .string({ required_error: 'Please enter your mobile phone number.' })
+    .string({ required_error: 'Please enter your username or mobile number.' })
     .trim()
-    .transform(normalizePhone),
+    .min(1, 'Please enter your username or mobile number.'),
   password: z
     .string({ required_error: 'Please enter your password.' })
     .min(1, 'Please enter your password.'),

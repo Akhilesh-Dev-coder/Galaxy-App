@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CustomerData } from '../../api/customer.api';
-import { AppButton } from '../index';
+import { AppButton } from '../common/AppButton';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
 interface CustomerDetailModalProps {

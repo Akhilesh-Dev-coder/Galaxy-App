@@ -10,7 +10,8 @@
     "test:auth": "ts-node-dev --transpile-only src/tests/auth.test.ts",
     "test:customer": "ts-node-dev --transpile-only src/tests/customer.test.ts",
     "test:stitching": "ts-node-dev --transpile-only src/tests/stitchingOrder.test.ts",
-    "test": "ts-node-dev --transpile-only src/tests/auth.test.ts && ts-node-dev --transpile-only src/tests/customer.test.ts && ts-node-dev --transpile-only src/tests/stitchingOrder.test.ts",
+    "test:product": "ts-node-dev --transpile-only src/tests/product.test.ts",
+    "test": "ts-node-dev --transpile-only src/tests/auth.test.ts && ts-node-dev --transpile-only src/tests/customer.test.ts && ts-node-dev --transpile-only src/tests/stitchingOrder.test.ts && ts-node-dev --transpile-only src/tests/product.test.ts",
     "start": "node dist/server.js"
   },
   "dependencies": {

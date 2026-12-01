@@ -33,6 +33,17 @@ Compatible with **Expo Go** on Android smartphones.
 
 ---
 
+## 👗 Phase 3: Ready-Made Stock & Inventory Management
+
+Full end-to-end stock and inventory tracking for ready-made clothes:
+* **Garment Categories & Sequential SKUs:** Automatic category prefixes (`KRT-1001`, `SAR-1002`, `DRS-1003`, `NGT-1004`, `BTM-1005`, `DPT-1006`, `ACC-1007`, `ITM-1008`).
+* **Pricing & Margin Computation:** Tracks wholesale cost price and retail selling price, calculating live profit per piece and margin percentage.
+* **Stock Adjustments & Quick Sell:** 1-tap `-1 Sold` quick sales, restock increments, exact count audits, and low stock warning triggers.
+* **Mobile Inventory Hub:** Search by name/SKU/fabric/color, category filter carousel, real-time valuation summary, and live sync with Home Screen.
+* **Automated Unit Tests:** 9 test cases verifying schema parsing, pricing validation, prefix generation, and stock math.
+
+---
+
 ## 💻 Backend (Express.js + TypeScript + MongoDB)
 
 ### Environment Configuration:

@@ -13,17 +13,20 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/context/AuthContext';
 import { useStitchingSummary } from '../../src/hooks/useStitching';
+import { useProductSummary } from '../../src/hooks/useProducts';
 import { ConfirmDialog } from '../../src/components';
 import { NewOrderModal } from '../../src/components/stitching/NewOrderModal';
 import { AddCustomerModal } from '../../src/components/customers/AddCustomerModal';
+import { RecordExpenseModal } from '../../src/components/money/RecordExpenseModal';
 import { Colors, Spacing, Typography, Layout } from '../../src/constants';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, isOfflineMode } = useAuth();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isNewOrderOpen, setIsNewOrderOpen] = useState(false);
   const [isAddCustomerOpen, setIsAddCustomerOpen] = useState(false);
+  const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
 
   // Live Stitching & Financial Summary from Backend
   const { data: summaryData } = useStitchingSummary();
@@ -34,6 +37,17 @@ export default function HomeScreen() {
     pendingBalanceTotal: 0,
     overdueCount: 0,
     activeOrdersCount: 0,
+  };
+
+  // Live Ready-Made Stock Summary from Backend
+  const { data: stockSummaryData } = useProductSummary();
+  const stockSummary = stockSummaryData?.summary || {
+    totalProductsCount: 0,
+    totalPiecesInStock: 0,
+    totalCostValuation: 0,
+    totalRetailValuation: 0,
+    potentialProfit: 0,
+    lowStockCount: 0,
   };
 
   // Friendly date formatted in Indian style
@@ -69,9 +83,21 @@ export default function HomeScreen() {
             <Text style={styles.greetingText}>
               {greeting}, {ownerFirstName}
             </Text>
-            <Text style={styles.businessNameText}>
-              {user?.businessName || 'Galaxy Boutique'}
-            </Text>
+            <View style={styles.businessRow}>
+              <Text style={styles.businessNameText} numberOfLines={1}>
+                {user?.businessName || 'Galaxy Boutique'}
+              </Text>
+              {isOfflineMode ? (
+                <View style={styles.standalonePill}>
+                  <Text style={styles.standalonePillText}>Offline Mode</Text>
+                </View>
+              ) : (
+                <View style={styles.connectedPill}>
+                  <View style={styles.connectedDot} />
+                  <Text style={styles.connectedPillText}>Shop Live</Text>
+                </View>
+              )}
+            </View>
           </View>
         </View>
 
@@ -137,9 +163,11 @@ export default function HomeScreen() {
             <View style={styles.breakdownItem}>
               <View style={styles.breakdownHeader}>
                 <Ionicons name="shirt-outline" size={14} color={Colors.champagne} />
-                <Text style={styles.breakdownTitle}>Ready-Made</Text>
+                <Text style={styles.breakdownTitle}>Ready-Made Stock</Text>
               </View>
-              <Text style={styles.breakdownNumber}>₹0</Text>
+              <Text style={styles.breakdownNumber}>
+                {stockSummary.totalPiecesInStock} pcs
+              </Text>
             </View>
           </View>
         </View>
@@ -210,7 +238,7 @@ export default function HomeScreen() {
 
             <View style={[styles.gridCardWrapper, Layout.cardShadow]}>
               <Pressable
-                onPress={() => router.push('/(tabs)/money')}
+                onPress={() => setIsExpenseModalOpen(true)}
                 android_ripple={{ color: 'rgba(183, 121, 31, 0.1)' }}
                 style={styles.gridCard}
               >
@@ -301,6 +329,33 @@ export default function HomeScreen() {
               </Text>
             </View>
           </Pressable>
+
+          {/* Low Stock Alert */}
+          {stockSummary.lowStockCount > 0 && (
+            <>
+              <View style={styles.itemDivider} />
+              <Pressable
+                onPress={() => router.push('/(tabs)/stock')}
+                android_ripple={{ color: 'rgba(183, 121, 31, 0.1)' }}
+                style={styles.activityItem}
+              >
+                <View style={styles.activityItemLeft}>
+                  <View style={[styles.statusCapsule, { backgroundColor: Colors.warningBackground }]}>
+                    <Ionicons name="warning-outline" size={18} color={Colors.warningText} />
+                  </View>
+                  <View>
+                    <Text style={styles.activityItemTitle}>Garments low in stock</Text>
+                    <Text style={styles.activityItemSub}>Need wholesale reorder</Text>
+                  </View>
+                </View>
+                <View style={[styles.badgePill, { backgroundColor: Colors.warningBackground }]}>
+                  <Text style={[styles.badgePillText, { color: Colors.warningText }]}>
+                    {stockSummary.lowStockCount}
+                  </Text>
+                </View>
+              </Pressable>
+            </>
+          )}
         </View>
 
         {/* 4. Ready Status Banner */}
@@ -331,6 +386,12 @@ export default function HomeScreen() {
       <AddCustomerModal
         visible={isAddCustomerOpen}
         onClose={() => setIsAddCustomerOpen(false)}
+      />
+
+      {/* Record Expense Modal */}
+      <RecordExpenseModal
+        visible={isExpenseModalOpen}
+        onClose={() => setIsExpenseModalOpen(false)}
       />
 
       {/* Logout Confirmation Dialog */}
@@ -399,7 +460,45 @@ const styles = StyleSheet.create({
     color: Colors.burgundy,
     fontWeight: '600',
     fontSize: 13,
+  },
+  businessRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     marginTop: 1,
+  },
+  standalonePill: {
+    backgroundColor: Colors.champagneSoft,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: Layout.borderRadiusPill,
+    borderWidth: 1,
+    borderColor: Colors.champagne,
+  },
+  standalonePillText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Colors.burgundyDark,
+  },
+  connectedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.successBackground,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: Layout.borderRadiusPill,
+  },
+  connectedDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.success,
+  },
+  connectedPillText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: Colors.successText,
   },
   headerRight: {
     flexDirection: 'row',

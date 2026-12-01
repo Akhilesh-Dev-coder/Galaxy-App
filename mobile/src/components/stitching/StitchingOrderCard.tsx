@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { StitchingOrderData, OrderStatus } from '../../api/stitching.api';
-import { StatusBadge } from '../index';
+import { StatusBadge } from '../common/StatusBadge';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
 interface StitchingOrderCardProps {
@@ -162,17 +162,17 @@ export const StitchingOrderCard: React.FC<StitchingOrderCardProps> = ({
         <View style={styles.financialRow}>
           <View>
             <Text style={styles.totalLabel}>
-              Total: <Text style={styles.totalValue}>₹{order.totalAmount}</Text>
+              Total: <Text style={styles.totalValue}>₹{order.stitchingCharge}</Text>
             </Text>
-            {order.advancePayment > 0 && order.remainingBalance > 0 && (
-              <Text style={styles.advanceSubtext}>Advance: ₹{order.advancePayment}</Text>
+            {order.advancePaid > 0 && order.pendingBalance > 0 && (
+              <Text style={styles.advanceSubtext}>Advance: ₹{order.advancePaid}</Text>
             )}
           </View>
 
-          {order.remainingBalance > 0 ? (
+          {order.pendingBalance > 0 ? (
             <View style={styles.pendingBadge}>
               <Text style={styles.pendingBadgeText}>
-                To collect: ₹{order.remainingBalance}
+                To collect: ₹{order.pendingBalance}
               </Text>
             </View>
           ) : (
@@ -193,8 +193,8 @@ export const StitchingOrderCard: React.FC<StitchingOrderCardProps> = ({
               >
                 <Ionicons name="checkmark-done-circle" size={18} color={Colors.textWhite} />
                 <Text style={styles.primaryActionText}>
-                  {order.remainingBalance > 0
-                    ? `Collect ₹${order.remainingBalance} & Deliver`
+                  {order.pendingBalance > 0
+                    ? `Collect ₹${order.pendingBalance} & Deliver`
                     : 'Hand Over & Mark Delivered'}
                 </Text>
               </Pressable>

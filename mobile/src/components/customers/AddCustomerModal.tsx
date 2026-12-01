@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useCreateCustomer } from '../../hooks/useCustomers';
-import { AppInput, AppButton } from '../index';
+import { AppInput } from '../common/AppInput';
+import { AppButton } from '../common/AppButton';
 import { CustomerData } from '../../api/customer.api';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 

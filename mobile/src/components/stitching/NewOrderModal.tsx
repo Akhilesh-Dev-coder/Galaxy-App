@@ -14,7 +14,9 @@ import { useCustomers } from '../../hooks/useCustomers';
 import { useCreateStitchingOrder } from '../../hooks/useStitching';
 import { CustomerData } from '../../api/customer.api';
 import { GarmentType } from '../../api/stitching.api';
-import { AppInput, AppButton, DeliveryDatePicker } from '../index';
+import { AppInput } from '../common/AppInput';
+import { AppButton } from '../common/AppButton';
+import { DeliveryDatePicker } from '../common/DeliveryDatePicker';
 import { AddCustomerModal } from '../customers/AddCustomerModal';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
@@ -122,13 +124,15 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
     try {
       await createOrderMutation.mutateAsync({
         customerId: selectedCustomer._id,
+        customerName: selectedCustomer.name,
+        customerPhone: selectedCustomer.phone,
         garmentType,
         quantity,
         stitchingCharge: numCharge,
         expectedDeliveryDate: deliveryDate.toISOString(),
         fabricDetails: fabricDetails.trim() || undefined,
         designNotes: designNotes.trim() || undefined,
-        advancePayment: numAdvance,
+        advancePaid: numAdvance,
         paymentMethod,
       });
 
@@ -150,9 +154,9 @@ export const NewOrderModal: React.FC<NewOrderModalProps> = ({
   const garmentOptions: Array<{ type: GarmentType; label: string; icon: any }> = [
     { type: 'blouse', label: 'Blouse', icon: 'cut' },
     { type: 'churidar', label: 'Churidar', icon: 'shirt-outline' },
-    { type: 'custom_dress', label: 'Dress', icon: 'sparkles' },
-    { type: 'kurti', label: 'Kurti', icon: 'color-palette-outline' },
-    { type: 'alteration', label: 'Alteration', icon: 'options-outline' },
+    { type: 'dress', label: 'Dress', icon: 'sparkles' },
+    { type: 'saree_fall_pico', label: 'Saree Fall & Pico', icon: 'color-palette-outline' },
+    { type: 'other', label: 'Other / Alteration', icon: 'options-outline' },
   ];
 
   return (

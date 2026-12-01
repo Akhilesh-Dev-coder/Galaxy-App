@@ -67,7 +67,19 @@ const runTests = async () => {
   const isMatchNegative = await bcrypt.compare('wrongPassword', hash);
   assert.strictEqual(isMatchNegative, false, 'Non-matching password must return false');
 
-  console.log('\n🎉 ALL 6 AUTH & SECURITY TESTS PASSED SUCCESSFULLY!\n');
+  // Test 7: Validating single-user 'Anu' credentials
+  console.log('Test 7: Validating individual owner username login schema (Anu)...');
+  const anuLogin = loginSchema.safeParse({
+    phone: 'Anu',
+    password: 'Anu@123',
+  });
+  assert.strictEqual(anuLogin.success, true, 'Anu login payload should pass validation');
+  if (anuLogin.success) {
+    assert.strictEqual(anuLogin.data.phone, 'Anu');
+    assert.strictEqual(anuLogin.data.password, 'Anu@123');
+  }
+
+  console.log('\n🎉 ALL 7 AUTH & SECURITY TESTS PASSED SUCCESSFULLY!\n');
 };
 
 runTests().catch((err) => {

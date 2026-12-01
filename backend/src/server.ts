@@ -1,15 +1,17 @@
 import { createApp } from './app';
 import { connectDB, closeDB } from './config/db';
 import { env } from './config/env';
+import { seedDefaultUser } from './controllers/auth.controller';
 
 const startServer = async () => {
   const app = createApp();
 
   // Attempt to connect to MongoDB (or launch persistent embedded database)
   await connectDB();
+  await seedDefaultUser();
 
-  const server = app.listen(env.PORT, () => {
-    console.log(`🚀 Boutique Manager Backend running on http://localhost:${env.PORT}`);
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`🚀 Boutique Manager Backend running on http://0.0.0.0:${env.PORT}`);
     console.log(`🔍 Health check: http://localhost:${env.PORT}/api/health`);
     console.log(`🌍 Environment: ${env.NODE_ENV}`);
   });

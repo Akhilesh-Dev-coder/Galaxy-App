@@ -11,7 +11,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StitchingOrderData } from '../../api/stitching.api';
 import { useRescheduleOrder } from '../../hooks/useStitching';
-import { DeliveryDatePicker, AppButton, AppInput } from '../index';
+import { DeliveryDatePicker } from '../common/DeliveryDatePicker';
+import { AppButton } from '../common/AppButton';
+import { AppInput } from '../common/AppInput';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
 interface RescheduleDeliveryModalProps {

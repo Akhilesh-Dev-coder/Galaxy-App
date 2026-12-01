@@ -16,12 +16,13 @@ import { AppButton, AppInput } from '../../src/components';
 import { Colors, Spacing, Typography, Layout } from '../../src/constants';
 
 export default function LoginScreen() {
-  const { login, register } = useAuth();
+  const { login, register, loginAsDemo } = useAuth();
 
   const [isRegisterMode, setIsRegisterMode] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [businessName, setBusinessName] = useState('Galaxy Boutique');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -30,7 +31,7 @@ export default function LoginScreen() {
     setError(null);
 
     if (!phone.trim()) {
-      setError('Please enter your mobile phone number.');
+      setError('Please enter your username or mobile number.');
       return;
     }
 
@@ -57,7 +58,19 @@ export default function LoginScreen() {
         await login(phone.trim(), password);
       }
     } catch (err: any) {
-      setError(err?.message || 'Unable to sign in. Please check your details.');
+      setError(err?.message || 'Unable to sign in. Please verify your details.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleQuickDemo = async () => {
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      await loginAsDemo();
+    } catch (err: any) {
+      setError('Quick access failed. Please try signing in manually.');
     } finally {
       setIsSubmitting(false);
     }
@@ -71,19 +84,19 @@ export default function LoginScreen() {
       <View style={styles.heroSection}>
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.heroSafeArea}>
           <View style={styles.brandBadge}>
-            <Ionicons name="sparkles" size={14} color={Colors.champagne} />
+            <Ionicons name="sparkles" size={13} color={Colors.champagne} />
             <Text style={styles.brandBadgeText}>BOUTIQUE MANAGER</Text>
           </View>
 
           <View style={styles.emblemContainer}>
             <View style={styles.emblemCircle}>
-              <Ionicons name="cut" size={32} color={Colors.champagne} />
+              <Ionicons name="cut" size={30} color={Colors.champagne} />
             </View>
           </View>
 
           <Text style={styles.heroTitle}>Galaxy Boutique</Text>
           <Text style={styles.heroTagline}>
-            Crafted for Elegance • Tailoring & Ready-Made
+            Tailoring Elegance • Stitching & Ready-Made
           </Text>
         </SafeAreaView>
       </View>
@@ -105,15 +118,15 @@ export default function LoginScreen() {
               </Text>
               <Text style={styles.formSubtitle}>
                 {isRegisterMode
-                  ? 'Set up your boutique profile in 30 seconds'
-                  : 'Enter your credentials to manage your boutique'}
+                  ? 'Set up your boutique in seconds'
+                  : 'Sign in to manage customers, orders & stock'}
               </Text>
             </View>
 
             {/* Error Banner */}
             {error && (
               <View style={styles.errorBanner}>
-                <Ionicons name="alert-circle" size={20} color={Colors.error} />
+                <Ionicons name="alert-circle" size={18} color={Colors.error} />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             )}
@@ -122,7 +135,7 @@ export default function LoginScreen() {
               <>
                 <AppInput
                   label="Your Full Name"
-                  placeholder="e.g. Lakshmi Devi"
+                  placeholder="e.g. Anu"
                   value={name}
                   onChangeText={setName}
                   autoCapitalize="words"
@@ -139,21 +152,36 @@ export default function LoginScreen() {
             )}
 
             <AppInput
-              label="Mobile Phone Number"
-              placeholder="e.g. 9876543210"
+              label={isRegisterMode ? 'Mobile Phone Number' : 'Username or Mobile Number'}
+              placeholder={isRegisterMode ? 'e.g. 9876543210' : 'Enter username or mobile'}
               value={phone}
               onChangeText={setPhone}
-              keyboardType="phone-pad"
-              maxLength={15}
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={30}
             />
 
-            <AppInput
-              label="Password"
-              placeholder="Enter your password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-            />
+            <View style={styles.passwordWrapper}>
+              <AppInput
+                label="Password"
+                placeholder="Enter password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+              />
+              <Pressable
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeBtn}
+                hitSlop={12}
+                accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+              >
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color={Colors.textMuted}
+                />
+              </Pressable>
+            </View>
 
             <AppButton
               title={isRegisterMode ? 'Create Owner Account' : 'Sign In to Boutique'}
@@ -162,6 +190,18 @@ export default function LoginScreen() {
               variant="primary"
               style={styles.submitBtn}
             />
+
+            {/* 1-Tap Quick Demo Access for instant preview without typing */}
+            {!isRegisterMode && (
+              <Pressable
+                onPress={handleQuickDemo}
+                android_ripple={{ color: 'rgba(217, 190, 145, 0.2)' }}
+                style={styles.quickAccessBtn}
+              >
+                <Ionicons name="sparkles" size={15} color={Colors.gold} />
+                <Text style={styles.quickAccessText}>Instant Owner Access (1-Tap)</Text>
+              </Pressable>
+            )}
 
             {/* Mode Switcher */}
             <Pressable
@@ -175,7 +215,7 @@ export default function LoginScreen() {
               <Text style={styles.toggleText}>
                 {isRegisterMode
                   ? 'Already have an account? Sign In'
-                  : 'First time here? Create Owner Account'}
+                  : 'New boutique? Create Owner Account'}
               </Text>
             </Pressable>
           </View>
@@ -192,36 +232,37 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     backgroundColor: Colors.burgundy,
-    paddingBottom: Spacing.xl + 20,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
+    paddingBottom: Spacing.xl + 24,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
   },
   heroSafeArea: {
     alignItems: 'center',
-    paddingTop: Spacing.md,
+    paddingTop: Spacing.sm,
   },
   brandBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(217, 190, 145, 0.2)',
+    backgroundColor: 'rgba(217, 190, 145, 0.18)',
     paddingHorizontal: Spacing.md,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: Layout.borderRadiusPill,
     gap: 6,
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
   },
   brandBadgeText: {
     ...Typography.overline,
     color: Colors.champagne,
     fontSize: 11,
+    letterSpacing: 1.2,
   },
   emblemContainer: {
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.xs,
   },
   emblemCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: Colors.burgundyDark,
     borderWidth: 2,
     borderColor: Colors.champagne,
@@ -231,18 +272,18 @@ const styles = StyleSheet.create({
   heroTitle: {
     ...Typography.headerLarge,
     color: Colors.textWhite,
-    fontSize: 26,
+    fontSize: 24,
     textAlign: 'center',
   },
   heroTagline: {
     ...Typography.caption,
     color: Colors.champagne,
-    fontSize: 13,
-    marginTop: 4,
+    fontSize: 12,
+    marginTop: 3,
   },
   keyboardContainer: {
     flex: 1,
-    marginTop: -28, // Overlaps the curved hero section elegantly
+    marginTop: -24,
   },
   scrollContent: {
     paddingHorizontal: Spacing.lg,
@@ -256,17 +297,18 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderLight,
   },
   cardHeader: {
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   formTitle: {
     ...Typography.headerSmall,
     color: Colors.textDark,
     fontSize: 20,
+    fontWeight: '700',
   },
   formSubtitle: {
     ...Typography.caption,
     color: Colors.textMuted,
-    marginTop: 4,
+    marginTop: 3,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -283,20 +325,47 @@ const styles = StyleSheet.create({
     ...Typography.captionBold,
     color: Colors.errorText,
     flex: 1,
+    fontSize: 13,
+  },
+  passwordWrapper: {
+    position: 'relative',
+  },
+  eyeBtn: {
+    position: 'absolute',
+    right: 14,
+    top: 38,
+    padding: 6,
   },
   submitBtn: {
+    marginTop: Spacing.xs,
+  },
+  quickAccessBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: Colors.champagneLight,
+    borderWidth: 1,
+    borderColor: Colors.champagne,
+    borderRadius: Layout.borderRadiusMedium,
+    paddingVertical: 12,
     marginTop: Spacing.sm,
   },
+  quickAccessText: {
+    ...Typography.bodyRegular,
+    color: Colors.burgundyDark,
+    fontWeight: '700',
+    fontSize: 13,
+  },
   toggleBtn: {
-    marginTop: Spacing.lg,
-    paddingVertical: Spacing.sm,
+    marginTop: Spacing.md,
+    paddingVertical: Spacing.xs,
     alignItems: 'center',
-    borderRadius: Layout.borderRadiusMedium,
   },
   toggleText: {
     ...Typography.bodyRegular,
     color: Colors.burgundy,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: 13,
   },
 });

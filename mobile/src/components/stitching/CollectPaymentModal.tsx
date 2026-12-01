@@ -11,7 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { StitchingOrderData } from '../../api/stitching.api';
 import { useRecordOrderPayment } from '../../hooks/useStitching';
-import { AppInput, AppButton } from '../index';
+import { AppInput } from '../common/AppInput';
+import { AppButton } from '../common/AppButton';
 import { Colors, Spacing, Typography, Layout } from '../../constants';
 
 interface CollectPaymentModalProps {
@@ -36,7 +37,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({
 
   useEffect(() => {
     if (order) {
-      setAmount(order.remainingBalance.toString());
+      setAmount(order.pendingBalance.toString());
       setError(null);
       setMarkDelivered(true);
     }
@@ -53,8 +54,8 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({
       return;
     }
 
-    if (numAmount > order.remainingBalance) {
-      setError(`Amount cannot be more than the remaining balance (₹${order.remainingBalance}).`);
+    if (numAmount > order.pendingBalance) {
+      setError(`Amount cannot be more than the remaining balance (₹${order.pendingBalance}).`);
       return;
     }
 
@@ -119,7 +120,7 @@ export const CollectPaymentModal: React.FC<CollectPaymentModalProps> = ({
             {/* Balance Due Notice */}
             <View style={styles.balanceDueCard}>
               <Text style={styles.balanceDueLabel}>Money still to collect</Text>
-              <Text style={styles.balanceDueAmount}>₹{order.remainingBalance}</Text>
+              <Text style={styles.balanceDueAmount}>₹{order.pendingBalance}</Text>
             </View>
 
             {/* Amount Input */}

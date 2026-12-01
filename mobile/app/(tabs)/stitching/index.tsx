@@ -13,6 +13,7 @@ import { useLocalSearchParams } from 'expo-router';
 import {
   useStitchingOrders,
   useUpdateOrderStatus,
+  useStitchingSummary,
 } from '../../../src/hooks/useStitching';
 import { StitchingOrderData, OrderStatus } from '../../../src/api/stitching.api';
 import { ScreenWrapper, EmptyState, AppButton } from '../../../src/components';
@@ -54,6 +55,8 @@ export default function StitchingScreen() {
   };
 
   const { data, isLoading, refetch } = useStitchingOrders(getQueryParams());
+  const { data: summaryData, refetch: refetchSummary } = useStitchingSummary();
+  const summary = summaryData?.summary;
   const updateStatusMutation = useUpdateOrderStatus();
 
   const orders = data?.orders || [];
@@ -120,7 +123,7 @@ export default function StitchingScreen() {
                 activeTab === 'in_progress' && styles.tabTextActive,
               ]}
             >
-              In Progress
+              In Progress {summary?.inProgressCount !== undefined ? `(${summary.inProgressCount})` : ''}
             </Text>
           </Pressable>
 
@@ -134,7 +137,7 @@ export default function StitchingScreen() {
                 activeTab === 'ready_for_collection' && styles.tabTextActive,
               ]}
             >
-              Ready for Pickup
+              Ready for Pickup {summary?.readyForCollectionCount !== undefined ? `(${summary.readyForCollectionCount})` : ''}
             </Text>
           </Pressable>
 
@@ -148,7 +151,7 @@ export default function StitchingScreen() {
                 activeTab === 'overdue' && styles.tabTextActive,
               ]}
             >
-              Overdue
+              Overdue {summary?.overdueCount !== undefined ? `(${summary.overdueCount})` : ''}
             </Text>
           </Pressable>
 
@@ -162,7 +165,7 @@ export default function StitchingScreen() {
                 activeTab === 'all' && styles.tabTextActive,
               ]}
             >
-              All
+              All {summary?.activeOrdersCount !== undefined ? `(${summary.activeOrdersCount})` : ''}
             </Text>
           </Pressable>
         </View>

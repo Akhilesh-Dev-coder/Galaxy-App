@@ -3,6 +3,7 @@ import { healthRoutes } from './health.routes';
 import { authRoutes } from './auth.routes';
 import { customerRoutes } from './customer.routes';
 import { stitchingOrderRoutes } from './stitchingOrder.routes';
+import { productRoutes } from './product.routes';
 
 const apiRouter = Router();
 
@@ -17,5 +18,8 @@ apiRouter.use('/customers', customerRoutes);
 
 // Stitching orders endpoints
 apiRouter.use('/stitching-orders', stitchingOrderRoutes);
+
+// Ready-made inventory products endpoints
+apiRouter.use('/products', productRoutes);
 
 export default apiRouter;
